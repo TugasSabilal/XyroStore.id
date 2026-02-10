@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Duolingo Premium - Top Up Akun</title>
+  
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Font Poppins -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #58cc02 0%, #1cb0f6 100%);
+      color: #ffffff;
+      min-height: 100vh;
+    }
+    
+    /* Styling Card Duolingo Style */
+    .card {
+      background-color: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      transition: all 0.3s ease;
+      border: 3px solid #58cc02;
+      color: #1a1a1a;
+    }
+    
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 40px rgba(88, 204, 2, 0.25);
+    }
+    
+    /* Item Grid */
+    .item-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+      border-radius: 15px;
+      border: 2px solid #e0e0e0;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .item-card:before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #58cc02, #1cb0f6);
+    }
+    
+    .item-card:hover {
+      transform: translateY(-3px);
+      border-color: #58cc02;
+      box-shadow: 0 5px 15px rgba(88, 204, 2, 0.2);
+    }
+    
+    .item-card.selected {
+      background: linear-gradient(135deg, #58cc02 0%, #1cb0f6 100%);
+      border-color: #58cc02;
+      color: white !important;
+      box-shadow: 0 0 0 3px rgba(88, 204, 2, 0.3);
+    }
+    
+    .item-card.selected:before {
+      background: white;
+    }
+    
+    /* Buttons */
+    .btn-primary {
+      background: linear-gradient(135deg, #58cc02, #1cb0f6);
+      color: white;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      border-radius: 50px;
+      border: none;
+      padding: 14px 28px;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(88, 204, 2, 0.4);
+      background: linear-gradient(135deg, #4db802, #189de5);
+    }
+    
+    .btn-success {
+      background: linear-gradient(135deg, #ff9600, #ff4b4b);
+      color: white;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      border-radius: 50px;
+      border: none;
+      padding: 14px 28px;
+      font-size: 16px;
+    }
+    
+    .btn-success:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(255, 150, 0, 0.4);
+      background: linear-gradient(135deg, #e68500, #e64242);
+    }
+    
+    /* Inputs */
+    .input-field {
+      background-color: white;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      transition: all 0.2s ease;
+      color: #1a1a1a;
+      padding: 14px 16px;
+      font-size: 15px;
+    }
+    
+    .input-field:focus {
+      border-color: #58cc02;
+      box-shadow: 0 0 0 3px rgba(88, 204, 2, 0.2);
+      outline: none;
+      background-color: #f8fff0;
+    }
+
+    .input-field.error {
+      border-color: #ff4b4b;
+      box-shadow: 0 0 0 3px rgba(255, 75, 75, 0.2);
+    }
+    
+    /* Payment Methods */
+    .payment-method-new {
+      background-color: white;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 70px;
+    }
+    
+    .payment-method-new:hover {
+      transform: translateY(-2px);
+      border-color: #58cc02;
+      box-shadow: 0 5px 15px rgba(88, 204, 2, 0.15);
+    }
+    
+    .payment-method-new.selected {
+      background-color: #f8fff0;
+      border-color: #58cc02;
+      box-shadow: 0 0 0 3px rgba(88, 204, 2, 0.3);
+    }
+
+    .payment-method-new img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    
+    /* Modal */
+    .modal {
+      background-color: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(5px);
+    }
+    
+    .modal-content {
+      background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+      border: 3px solid #58cc02;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+      color: #1a1a1a;
+    }
+    
+    .rating-stars {
+      color: #ff9600;
+    }
+    
+    /* Accordion Payment */
+    .payment-section {
+      border: 2px solid #e0e0e0;
+      border-radius: 15px;
+      margin-bottom: 15px;
+      overflow: hidden;
+      background-color: white;
+    }
+    
+    .payment-header {
+      background-color: #f8fff0;
+      padding: 15px 20px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.3s ease;
+    }
+    
+    .payment-header:hover {
+      background-color: #f0ffe0;
+    }
+    
+    .payment-header.active {
+      background: linear-gradient(90deg, #58cc02, #1cb0f6);
+      color: white;
+    }
+    
+    .payment-content {
+      background-color: white;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+    
+    .payment-content.open {
+      max-height: 2000px;
+    }
+    
+    .payment-grid-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 10px;
+      padding: 15px;
+    }
+    
+    /* Helper Buttons */
+    .btn-home {
+      background-color: white;
+      color: #58cc02;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      border-radius: 50px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      border: 2px solid #58cc02;
+      padding: 12px 24px;
+    }
+    
+    .btn-home:hover {
+      background-color: #58cc02;
+      color: white;
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(88, 204, 2, 0.3);
+    }
+
+    .btn-invoice {
+      background-color: white;
+      color: #1cb0f6;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      border-radius: 50px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      border: 2px solid #1cb0f6;
+      padding: 12px 24px;
+    }
+    
+    .btn-invoice:hover {
+      background-color: #1cb0f6;
+      color: white;
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(28, 176, 246, 0.3);
+    }
+
+    /* Error & Notification */
+    .error-message {
+      color: #ff4b4b;
+      font-size: 0.8rem;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background-color: white;
+      color: #1a1a1a;
+      padding: 15px 25px;
+      border-radius: 15px;
+      border-left: 5px solid #58cc02;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: slideInRight 0.3s ease-out;
+      max-width: 400px;
+    }
+
+    .notification.success { border-left-color: #58cc02; }
+    .notification.info { border-left-color: #1cb0f6; }
+    .notification.error { border-left-color: #ff4b4b; }
+
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* Number Badge */
+    .number-badge {
+      background: linear-gradient(135deg, #58cc02, #1cb0f6);
+      color: white;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    /* Price Display */
+    .price-display {
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #58cc02, #1cb0f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+      .payment-grid-container {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .item-card {
+        min-height: 110px;
+      }
+      
+      .btn-primary, .btn-success {
+        padding: 12px 20px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="container mx-auto px-3 sm:px-4 py-6 sm:py-8 max-w-6xl">
+    <!-- Header -->
+    <header class="mb-6 sm:mb-8 flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6">
+      <div class="flex items-center gap-4">
+<!-- Duolingo Logo -->
+<div class="w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center rounded-2xl overflow-hidden bg-white shadow-[0_0_20px_rgba(88,204,2,0.3)]">
+  <img
+    src="https://play-lh.googleusercontent.com/tw_coGKgk1K_zO-Ypf9zBKV1s-KT3dYN1MIUxIqtnbfmON5x_YmuoAr31gE4oSfJHNtA-aStTd-qe9R8S6NVyA=w240-h480-rw"
+    alt="Duolingo Logo"
+    class="w-full h-full object-contain p-2"
+  />
+</div>
+
+        
+        <div>
+          <h1 class="text-2xl sm:text-4xl font-bold text-white tracking-wide">DUOLINGO PREMIUM</h1>
+          <p class="text-white/90 text-sm sm:text-base mt-1">TOP UP AKUN - SUPER & FAMILY</p>
+        </div>
+      </div>
+      
+      <div class="flex items-center gap-4">
+        <div class="text-center">
+          <div class="flex items-center justify-center gap-2">
+            <div class="rating-stars text-xl">
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star-half-alt"></i>
+            </div>
+            <div class="text-2xl font-bold text-white">4.8</div>
+          </div>
+          <p class="text-sm text-white/90 mt-1">1,200+ REVIEWS</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
+      <!-- Form Utama -->
+      <div class="lg:col-span-2 space-y-6">
+        
+        <!-- 1. Pilih Paket -->
+        <div class="card p-4 sm:p-6">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="number-badge">1</div>
+            <h2 class="text-lg sm:text-xl font-semibold text-gray-800">PILIH PAKET PREMIUM</h2>
+          </div>
+          <p class="text-gray-600 mb-4 text-sm font-medium">KLIK SALAH SATU PAKET YANG INGIN DIBELI</p>
+
+          <!-- Via Invite Undangan -->
+          <div class="mb-6">
+            <h3 class="text-md font-semibold text-gray-700 mb-3 border-b border-gray-300 pb-2 flex items-center gap-2">
+              <i class="fas fa-user-friends" style="color: #58cc02;"></i>
+              VIA INVITE UNDANGAN
+            </h3>
+            <div id="itemsInvite" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-3"></div>
+          </div>
+
+          <!-- Akun Head Duolingo -->
+          <div>
+            <h3 class="text-md font-semibold text-gray-700 mb-3 border-b border-gray-300 pb-2 flex items-center gap-2">
+              <i class="fas fa-crown" style="color: #ff9600;"></i>
+              AKUN HEAD DUOLINGO
+            </h3>
+            <div id="itemsHead" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-3"></div>
+          </div>
+        </div>
+
+        <!-- 2. Pilih Pembayaran -->
+<div class="card p-4 sm:p-6">
+  <div class="flex items-center gap-2 mb-4">
+    <div class="number-badge">2</div>
+    <h2 class="text-lg sm:text-xl font-semibold text-gray-800">METODE PEMBAYARAN</h2>
+  </div>
+  <p class="text-gray-600 mb-4 text-sm font-medium">PILIH METODE PEMBAYARAN YANG DIINGINKAN</p>
+
+  <!-- E-Wallet & QRIS -->
+  <div class="payment-section">
+    <div class="payment-header" onclick="togglePaymentSection('ewallet')">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center rounded text-white">
+          <i class="fas fa-wallet text-sm"></i>
+        </div>
+        <h3 class="font-semibold text-sm text-gray-700">E-WALLET & QRIS</h3>
+      </div>
+      <i class="fas fa-chevron-down ml-auto transition-transform text-gray-600" id="ewallet-arrow"></i>
+    </div>
+    <div class="payment-content" id="ewallet-content">
+      <div class="payment-grid-container">
+        <div class="payment-method-new" data-method="DANA">
+          <img src="../img/qris-dana 1.png" alt="DANA" class="w-full h-full max-h-16 object-contain p-2">
+        </div>
+        <div class="payment-method-new" data-method="OVO">
+          <img src="../img/qris-ovo 1.png" alt="OVO" class="w-full h-full max-h-16 object-contain p-2">
+        </div>
+        <div class="payment-method-new" data-method="MANDIRI EMONEY">
+          <img src="../img/qris-mandiri 1.png" alt="MANDIRI E-MONEY" class="w-full h-full max-h-16 object-contain p-2">
+        </div>
+        <div class="payment-method-new" data-method="SHOPEEPAY">
+          <img src="../img/qris-shopee 1.png" alt="SHOPEEPAY" class="w-full h-full max-h-16 object-contain p-2">
+        </div>
+        <div class="payment-method-new" data-method="GOPAY">
+          <img src="../img/qris-gopay 1.png" alt="GOPAY" class="w-full h-full max-h-16 object-contain p-2">
+        </div>
+        <div class="payment-method-new" data-method="LINKAJA">
+          <img src="../img/qris-linkaja 1.png" alt="LINKAJA" class="w-full h-full max-h-16 object-contain p-2">
+        </div>
+        <div class="payment-method-new" data-method="BRIMO">
+          <img src="../img/qris-bri 1.png" alt="BRIMO" class="w-full h-full max-h-16 object-contain p-2">
+        </div>
+        <div class="payment-method-new" data-method="BNI MOBILE">
+          <img src="../img/qris-bni 1.png" alt="BNI MOBILE" class="w-full h-full max-h-16 object-contain p-2">
+        </div>
+        <div class="payment-method-new" data-method="BCA MOBILE">
+          <img src="../img/qris-bca 1.png" alt="BCA MOBILE" class="w-full h-full max-h-16 object-contain p-2">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Virtual Account -->
+  <div class="payment-section">
+    <div class="payment-header" onclick="togglePaymentSection('bank')">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center rounded text-white">
+          <i class="fas fa-university text-sm"></i>
+        </div>
+        <h3 class="font-semibold text-sm text-gray-700">VIRTUAL ACCOUNT</h3>
+      </div>
+      <i class="fas fa-chevron-down ml-auto transition-transform text-gray-600" id="bank-arrow"></i>
+    </div>
+    <div class="payment-content" id="bank-content">
+      <div class="payment-grid-container">
+        <div class="payment-method-new" data-method="BRIVA">
+          <img src="../img/bri-va 1.png" alt="BRIVA (BRI)" class="w-full h-full max-h-16 object-contain p-2">
+        </div>
+        <div class="payment-method-new" data-method="BSI">
+          <img src="../img/bsi-va 1.png" alt="BSI" class="w-full h-full max-h-16 object-contain p-2">
+        </div>
+        <div class="payment-method-new" data-method="DANAMON">
+          <img src="../img/danamon-va 1.png" alt="DANAMON" class="w-full h-full max-h-16 object-contain p-2">
+        </div>
+        <div class="payment-method-new" data-method="BNC">
+          <img src="../img/bnc-va 1.png" alt="BNC" class="w-full h-full max-h-16 object-contain p-2">
+        </div>
+        <div class="payment-method-new" data-method="MAYBANK">
+          <img src="../img/maybank-va 1.png" alt="MAYBANK" class="w-full h-full max-h-16 object-contain p-2">
+        </div>
+        <div class="payment-method-new" data-method="BNI">
+          <img src="../img/bni-va 1.png" alt="BNI" class="w-full h-full max-h-16 object-contain p-2">
+        </div>
+        <div class="payment-method-new" data-method="CIMB">
+          <img src="../img/cimbniaga.png" alt="CIMB NIAGA" class="w-full h-full max-h-16 object-contain p-2">
+        </div>
+        <div class="payment-method-new" data-method="SINARMAS">
+          <img src="../img/sinarmas-va 1.png" alt="SINARMAS" class="w-full h-full max-h-16 object-contain p-2">
+        </div>
+        <div class="payment-method-new" data-method="MANDIRI">
+          <img src="../img/mandiri-va 1.png" alt="MANDIRI" class="w-full h-full max-h-16 object-contain p-2">
+        </div>
+        <div class="payment-method-new" data-method="PERMATA">
+          <img src="../img/permata-va 1.png" alt="PERMATA" class="w-full h-full max-h-16 object-contain p-2">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Convenience Store -->
+  <div class="payment-section">
+    <div class="payment-header" onclick="togglePaymentSection('convenience')">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 bg-gradient-to-br from-orange-400 to-red-500 flex items-center justify-center rounded text-white">
+          <i class="fas fa-store text-sm"></i>
+        </div>
+        <h3 class="font-semibold text-sm text-gray-700">MINIMARKET</h3>
+      </div>
+      <i class="fas fa-chevron-down ml-auto transition-transform text-gray-600" id="convenience-arrow"></i>
+    </div>
+    <div class="payment-content" id="convenience-content">
+      <div class="payment-grid-container">
+        <div class="payment-method-new" data-method="ALFAMART">
+          <img src="../img/alfamart.png" alt="ALFAMART" class="w-full h-full max-h-16 object-contain p-2">
+        </div>
+        <div class="payment-method-new" data-method="ALFAMIDI">
+          <img src="../img/alfamidifinal-ezgif.com-optijpeg.jpg" alt="ALFAMIDI" class="w-full h-full max-h-16 object-contain p-2">
+        </div>
+        <div class="payment-method-new" data-method="INDOMARET">
+          <img src="../img/indomart.png" alt="INDOMARET" class="w-full h-full max-h-16 object-contain p-2">
+        </div>
+        <div class="payment-method-new" data-method="LAWSON">
+          <img src="../img/lawsonfinal-ezgif.com-optijpeg.jpg" alt="LAWSON" class="w-full h-full max-h-16 object-contain p-2">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+        <!-- 3. Detail Kontak -->
+        <div class="card p-4 sm:p-6">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="number-badge">3</div>
+            <h2 class="text-lg sm:text-xl font-semibold text-gray-800">DETAIL KONTAK</h2>
+          </div>
+          <p class="text-gray-600 mb-4 text-sm font-medium">NOMOR WHATSAPP UNTUK MENERIMAKAN AKUN</p>
+
+          <div class="grid grid-cols-1 gap-4">
+            <div>
+              <label class="block text-gray-700 mb-2 text-sm font-medium">NOMOR WHATSAPP</label>
+              <div class="flex">
+                <span class="input-field px-4 py-4 border-r-0 flex items-center text-sm rounded-l-md bg-gray-50 border-gray-300 text-gray-600 font-medium">+62</span>
+                <input id="inputWA" type="tel" placeholder="81234567890" class="input-field w-full p-4 border-l-0 focus:outline-none rounded-r-md" maxlength="13">
+              </div>
+              <div id="waError" class="error-message text-sm">
+                <i class="fas fa-exclamation-circle mr-1"></i>NOMOR WHATSAPP TIDAK VALID
+              </div>
+            </div>
+          </div>
+          
+          <div class="mt-4 flex items-center gap-2 text-xs sm:text-sm" style="color: #58cc02; background-color: #f0fff0; padding: 12px; border-radius: 8px;">
+            <i class="fas fa-info-circle"></i>
+            <span class="font-medium">AKUN AKAN DIKIRIM MELALUI WHATSAPP SETELAH PEMBAYARAN.</span>
+          </div>
+        </div>
+
+        <!-- 4. Tombol Aksi -->
+        <div class="flex flex-col sm:flex-row justify-between gap-4 mt-4">
+          <a href="/" class="btn-home px-6 py-3 flex items-center justify-center gap-3 text-sm">
+            <i class="fas fa-arrow-left"></i>
+            <span>KEMBALI</span>
+          </a>
+          
+          <button onclick="openInvoicePage()" class="btn-invoice px-6 py-3 flex items-center justify-center gap-3 text-sm">
+            <i class="fas fa-search"></i>
+            <span>CEK INVOICE SAYA</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sidebar Kanan -->
+      <div class="space-y-6">
+        <!-- Ringkasan Pesanan -->
+        <div class="card p-4 sm:p-6">
+          <h3 class="text-lg sm:text-xl font-bold mb-4 text-center text-gray-800">RINGKASAN PESANAN</h3>
+          
+          <div id="noItem" class="text-center py-8">
+            <div class="w-16 h-16 mx-auto mb-4 bg-gray-100 flex items-center justify-center rounded-full">
+              <i class="fas fa-language text-gray-400 text-3xl"></i>
+            </div>
+            <div class="text-gray-500 text-sm font-medium">SILAHKAN PILIH PAKET</div>
+          </div>
+          
+          <div id="orderSummary" class="hidden space-y-4">
+            <div class="flex justify-between items-center border-b border-gray-200 pb-2">
+              <span class="text-gray-600 text-sm font-medium">PRODUK:</span>
+              <span id="sumItem" class="font-semibold text-sm text-right text-gray-800">-</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-gray-200 pb-2">
+              <span class="text-gray-600 text-sm font-medium">HARGA:</span>
+              <span id="sumPrice" class="font-semibold text-lg" style="color: #58cc02;">-</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-gray-200 pb-2">
+              <span class="text-gray-600 text-sm font-medium">METODE:</span>
+              <span id="sumPay" class="font-semibold text-sm text-right text-gray-800">-</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-gray-200 pb-2">
+              <span class="text-gray-600 text-sm font-medium">WHATSAPP:</span>
+              <span id="sumWA" class="font-semibold text-sm text-right text-gray-800">-</span>
+            </div>
+            
+            <div class="pt-4 mt-2">
+              <div class="flex justify-between items-center text-xl">
+                <span class="font-bold text-gray-800">TOTAL:</span>
+                <span id="sumTotal" class="price-display">Rp 0</span>
+              </div>
+            </div>
+          </div>
+          
+          <button id="openConfirm" class="btn-primary w-full py-4 text-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed mt-6 text-sm">
+            <i class="fas fa-paper-plane mr-2"></i>PESAN SEKARANG
+          </button>
+          
+          <div class="mt-4 text-center text-xs text-gray-500 font-medium">
+            <div class="flex items-center justify-center gap-2">
+              <i class="fas fa-bolt" style="color: #58cc02;"></i>
+              <span>PROSES OTOMATIS 1-5 MENIT</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bantuan -->
+        <div class="card p-4 sm:p-6">
+          <h3 class="text-lg font-bold mb-4 text-gray-800">BUTUH BANTUAN?</h3>
+          <p class="text-gray-600 mb-4 text-sm font-medium">ADMIN KAMI SIAP MEMBANTU 24/7</p>
+          
+          <div class="space-y-3">
+            <a href="https://wa.me/6281936627176" target="_blank" class="flex items-center gap-3 p-3 bg-gray-50 hover:bg-green-50 transition rounded-xl border border-gray-200">
+              <div class="w-10 h-10" style="background-color: #25D366; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                <i class="fab fa-whatsapp text-white text-xl"></i>
+              </div>
+              <div>
+                <p class="font-semibold text-sm text-gray-800">WHATSAPP ADMIN</p>
+                <p class="text-sm text-gray-600">081936627176</p>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Testimoni -->
+        <div class="card p-4 sm:p-6">
+          <h3 class="text-lg font-bold mb-4 text-gray-800">TESTIMONI</h3>
+          <div class="space-y-4">
+            <div class="bg-gray-50 p-4 rounded-xl border-l-4" style="border-left-color: #58cc02;">
+              <div class="flex items-center gap-2 mb-2">
+                <div class="rating-stars text-xs">
+                  <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                </div>
+                <span class="text-xs text-gray-500">1 JAM LALU</span>
+              </div>
+              <p class="text-sm text-gray-700 font-medium">"Invite undangan works banget! Langsung masuk Family Plan."</p>
+              <p class="text-xs text-gray-500 mt-2">- RINA, BANDUNG</p>
+            </div>
+            
+            <div class="bg-gray-50 p-4 rounded-xl border-l-4" style="border-left-color: #58cc02;">
+              <div class="flex items-center gap-2 mb-2">
+                <div class="rating-stars text-xs">
+                  <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                </div>
+                <span class="text-xs text-gray-500">3 JAM LALU</span>
+              </div>
+              <p class="text-sm text-gray-700 font-medium">"Akun Head premium banget, no ads, super lancar!"</p>
+              <p class="text-xs text-gray-500 mt-2">- ADIT, JAKARTA</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi -->
+  <div id="modal" class="modal fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="modal-content w-full max-w-lg p-6">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-2xl font-bold text-gray-800">KONFIRMASI PESANAN</h3>
+        <button id="closeModal" class="text-gray-400 hover:text-gray-800 text-xl">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4 mb-6">
+        <div class="flex justify-between border-b border-gray-200 pb-2">
+          <span class="text-gray-600 text-sm font-medium">PAKET:</span>
+          <span id="mItem" class="font-semibold text-gray-800 text-right">-</span>
+        </div>
+        <div class="flex justify-between border-b border-gray-200 pb-2">
+          <span class="text-gray-600 text-sm font-medium">HARGA:</span>
+          <span id="mPrice" class="font-semibold text-right" style="color: #58cc02;">-</span>
+        </div>
+        <div class="flex justify-between border-b border-gray-200 pb-2">
+          <span class="text-gray-600 text-sm font-medium">METODE:</span>
+          <span id="mPay" class="font-semibold text-gray-800 text-right">-</span>
+        </div>
+        <div class="flex justify-between border-b border-gray-200 pb-2">
+          <span class="text-gray-600 text-sm font-medium">WHATSAPP:</span>
+          <span id="mWA" class="font-semibold text-gray-800 text-right">-</span>
+        </div>
+        
+        <div class="pt-4 mt-2">
+          <div class="flex justify-between text-2xl items-center">
+            <span class="font-bold text-gray-800">TOTAL:</span>
+            <span id="mTotal" class="price-display">Rp 0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-3 justify-end">
+        <button id="cancelBtn" class="px-6 py-3 bg-gray-100 hover:bg-gray-200 transition rounded-xl text-sm text-gray-800 font-medium border border-gray-300">
+          BATAL
+        </button>
+        <button id="sendBtn" class="btn-success px-6 py-3 flex items-center gap-2 rounded-xl text-sm font-medium">
+          <i class="fab fa-whatsapp"></i> KONFIRMASI
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === DATA PRODUK DUOLINGO ===
+    const productsInvite = [
+      { name: "14 Days", price: "Rp 10.000", priceNum: 10000, desc: "Via Invite Undangan - 14 Hari" },
+      { name: "1 Month", price: "Rp 14.000", priceNum: 14000, desc: "Via Invite Undangan - 1 Bulan" }
+    ];
+
+    const productsHead = [
+      { name: "7 Days", price: "Rp 11.000", priceNum: 11000, desc: "Akun Head Duolingo - 7 Hari" },
+      { name: "14 Days", price: "Rp 16.000", priceNum: 16000, desc: "Akun Head Duolingo - 14 Hari" },
+      { name: "30 Days", price: "Rp 20.000", priceNum: 20000, desc: "Akun Head Duolingo - 30 Hari" }
+    ];
+
+    const ADMIN_WHATSAPP = "6281936627176";
+    let selectedItem = null;
+    let selectedPayment = null;
+
+    // ===== FUNGSI UTAMA =====
+
+    function validateInput(input, errorElement) {
+      const value = input.value.trim();
+      if (value === "" || value.length < 8) {
+        input.classList.add('error');
+        errorElement.style.display = 'block';
+        return false;
+      } else {
+        input.classList.remove('error');
+        errorElement.style.display = 'none';
+        return true;
+      }
+    }
+
+    function togglePaymentSection(section) {
+      const content = document.getElementById(`${section}-content`);
+      const arrow = document.getElementById(`${section}-arrow`);
+      const header = event.currentTarget;
+      
+      // Tutup semua dulu
+      document.querySelectorAll('.payment-content').forEach(c => {
+        if(c.id !== `${section}-content`) c.classList.remove('open');
+      });
+      document.querySelectorAll('.payment-header').forEach(h => {
+        if(h !== header) h.classList.remove('active');
+      });
+      document.querySelectorAll('.fa-chevron-down').forEach(a => a.style.transform = 'rotate(0deg)');
+
+      if (content.classList.contains('open')) {
+        content.classList.remove('open');
+        arrow.style.transform = 'rotate(0deg)';
+        header.classList.remove('active');
+      } else {
+        content.classList.add('open');
+        arrow.style.transform = 'rotate(180deg)';
+        header.classList.add('active');
+      }
+    }
+
+    function createItemCard(product) {
+      const itemCard = document.createElement('div');
+      itemCard.className = 'item-card p-4 flex flex-col justify-between';
+      itemCard.dataset.name = product.name;
+      itemCard.dataset.price = product.price;
+      itemCard.dataset.priceNum = product.priceNum;
+      itemCard.dataset.desc = product.desc;
+      
+      itemCard.innerHTML = `
+        <div>
+          <div class="font-bold text-lg text-gray-800 leading-tight mb-1">${product.name}</div>
+          <div class="text-gray-600 text-xs mb-2">${product.desc}</div>
+        </div>
+        <div class="mt-2">
+          <div class="text-xl font-bold" style="color: #58cc02;">${product.price}</div>
+        </div>
+      `;
+      
+      itemCard.addEventListener('click', () => {
+        // Reset semua item card
+        document.querySelectorAll('.item-card').forEach(card => {
+          card.classList.remove('selected');
+          const title = card.querySelector('.font-bold.text-lg');
+          const desc = card.querySelector('.text-xs.mb-2');
+          const price = card.querySelector('.text-xl.font-bold');
+          
+          if (title) title.classList.remove('text-white');
+          if (desc) desc.classList.remove('text-white/90');
+          if (price) price.style.color = '#58cc02';
+        });
+        
+        // Set item yang dipilih
+        itemCard.classList.add('selected');
+        itemCard.querySelector('.font-bold.text-lg').classList.add('text-white');
+        itemCard.querySelector('.text-xs.mb-2').classList.add('text-white/90');
+        itemCard.querySelector('.text-xl.font-bold').style.color = 'white';
+        
+        selectedItem = itemCard;
+        updateSummary();
+      });
+      
+      return itemCard;
+    }
+
+    function initializeProducts() {
+      const itemsInvite = document.getElementById('itemsInvite');
+      const itemsHead = document.getElementById('itemsHead');
+      
+      itemsInvite.innerHTML = '';
+      itemsHead.innerHTML = '';
+      
+      productsInvite.forEach(p => itemsInvite.appendChild(createItemCard(p)));
+      productsHead.forEach(p => itemsHead.appendChild(createItemCard(p)));
+    }
+
+    function initializePaymentOptions() {
+      document.querySelectorAll('.payment-method-new').forEach(method => {
+        method.addEventListener('click', () => {
+          document.querySelectorAll('.payment-method-new').forEach(m => m.classList.remove('selected'));
+          method.classList.add('selected');
+          selectedPayment = method.dataset.method;
+          updateSummary();
+        });
+      });
+    }
+
+    function showNotification(message, type = 'success') {
+      const notification = document.createElement('div');
+      notification.className = `notification ${type}`;
+      
+      let icon = 'check-circle';
+      if (type === 'error') icon = 'exclamation-circle';
+      if (type === 'info') icon = 'info-circle';
+      
+      let color = '#58cc02';
+      if (type === 'error') color = '#ff4b4b';
+      if (type === 'info') color = '#1cb0f6';
+      
+      notification.innerHTML = `
+        <i class="fas fa-${icon}" style="color: ${color};"></i>
+        <span class="flex-1">${message}</span>
+        <button onclick="this.parentElement.remove()" class="text-gray-400 hover:text-gray-800">
+          <i class="fas fa-times"></i>
+        </button>
+      `;
+      document.body.appendChild(notification);
+      setTimeout(() => {
+        if (notification.parentElement) notification.remove();
+      }, 5000);
+    }
+
+    function generateInvoiceId() {
+      const timestamp = Date.now();
+      const randomCode = Math.floor(1000 + Math.random() * 9000);
+      return `INV-DUO-${timestamp}-${randomCode}`;
+    }
+
+    function saveInvoiceToStorage(invoiceData) {
+      try {
+        // 1. Simpan ke localStorage Duolingo
+        let duolingoInvoices = JSON.parse(localStorage.getItem('duolingo_invoices')) || [];
+        duolingoInvoices.unshift(invoiceData);
+        if (duolingoInvoices.length > 50) duolingoInvoices = duolingoInvoices.slice(0, 50);
+        localStorage.setItem('duolingo_invoices', JSON.stringify(duolingoInvoices));
+        
+        // 2. SIMPAN KE xyro_invoices (format yang sama dengan halaman invoice checker)
+        let xyroInvoices = JSON.parse(localStorage.getItem('xyro_invoices')) || [];
+        
+        // Format yang sesuai dengan invoice checker
+        const formattedInvoice = {
+          id: invoiceData.id,
+          date: invoiceData.date,
+          product: invoiceData.product,
+          game: 'Duolingo Premium',
+          playerId: invoiceData.playerId || "-",
+          price: invoiceData.price,
+          total: invoiceData.total,
+          status: 'waiting',
+          paymentMethod: invoiceData.paymentMethod,
+          paymentCode: invoiceData.paymentCode,
+          statusText: 'MENUNGGU PROSES ADMIN',
+          description: `Paket ${invoiceData.product} - ${invoiceData.description}. Akun akan dikirim ke WhatsApp ${invoiceData.wa}`,
+          timeline: [
+            { step: 'Invoice dibuat', time: invoiceData.date.split(', ')[1] || 'Baru saja', status: 'completed' },
+            { step: 'Menunggu proses admin', time: 'Sekarang', status: 'active' },
+            { step: 'Undangan dikirim', time: '-', status: 'pending' }
+          ],
+          wa: invoiceData.wa
+        };
+        
+        xyroInvoices.unshift(formattedInvoice);
+        if (xyroInvoices.length > 50) xyroInvoices = xyroInvoices.slice(0, 50);
+        localStorage.setItem('xyro_invoices', JSON.stringify(xyroInvoices));
+        
+        // 3. Simpan juga invoice ID terakhir
+        localStorage.setItem('last_invoice_id', invoiceData.id);
+        
+        return true;
+      } catch (error) {
+        console.error('Error saving invoice:', error);
+        return false;
+      }
+    }
+
+    function resetForm() {
+      document.getElementById('inputWA').value = '';
+      document.querySelectorAll('.item-card').forEach(card => {
+        card.classList.remove('selected');
+        const title = card.querySelector('.font-bold.text-lg');
+        const desc = card.querySelector('.text-xs.mb-2');
+        const price = card.querySelector('.text-xl.font-bold');
+        
+        if (title) title.classList.remove('text-white');
+        if (desc) desc.classList.remove('text-white/90');
+        if (price) price.style.color = '#58cc02';
+      });
+      
+      document.querySelectorAll('.payment-method-new').forEach(method => method.classList.remove('selected'));
+      document.getElementById('waError').style.display = 'none';
+      document.getElementById('inputWA').classList.remove('error');
+      
+      selectedItem = null;
+      selectedPayment = null;
+      
+      document.getElementById('noItem').classList.remove('hidden');
+      document.getElementById('orderSummary').classList.add('hidden');
+      document.getElementById('openConfirm').disabled = true;
+      
+      showNotification('Pesanan berhasil dikirim! Form telah direset.', 'success');
+    }
+
+    function updateSummary() {
+      const noItem = document.getElementById('noItem');
+      const orderSummary = document.getElementById('orderSummary');
+      const openConfirm = document.getElementById('openConfirm');
+
+      if (!selectedItem) {
+        noItem.classList.remove('hidden');
+        orderSummary.classList.add('hidden');
+      } else {
+        noItem.classList.add('hidden');
+        orderSummary.classList.remove('hidden');
+        document.getElementById('sumItem').textContent = selectedItem.dataset.name;
+        document.getElementById('sumPrice').textContent = selectedItem.dataset.price;
+        document.getElementById('sumTotal').textContent = selectedItem.dataset.price;
+      }
+
+      document.getElementById('sumPay').textContent = selectedPayment || "-";
+      
+      const waValue = document.getElementById('inputWA').value;
+      document.getElementById('sumWA').textContent = waValue ? "+62" + waValue : "-";
+
+      const waValid = waValue && waValue.length >= 8 && !document.getElementById('inputWA').classList.contains('error');
+      const valid = selectedItem && selectedPayment && waValid;
+
+      openConfirm.disabled = !valid;
+    }
+
+    function openInvoicePage() {
+      // Buka halaman invoice checker dengan parameter invoice ID terakhir
+      const lastInvoiceId = localStorage.getItem('last_invoice_id');
+      if (lastInvoiceId) {
+        window.open(`/invoice.html?id=${lastInvoiceId}`, '_blank');
+      } else {
+        window.open('/invoice.html', '_blank');
+      }
+    }
+
+    // ===== EVENT LISTENERS =====
+    
+    document.getElementById('inputWA').addEventListener('input', function() { 
+      const value = this.value.replace(/[^0-9]/g, '');
+      this.value = value;
+      validateInput(this, document.getElementById('waError')); 
+      updateSummary(); 
+    });
+
+    document.getElementById('openConfirm').addEventListener('click', () => {
+      if (document.getElementById('openConfirm').disabled) {
+        showNotification("Lengkapi semua data terlebih dahulu", 'error');
+        return;
+      }
+      
+      document.getElementById('mItem').textContent = selectedItem.dataset.name;
+      document.getElementById('mPrice').textContent = selectedItem.dataset.price;
+      document.getElementById('mPay').textContent = selectedPayment;
+      document.getElementById('mWA').textContent = "+62" + document.getElementById('inputWA').value;
+      document.getElementById('mTotal').textContent = selectedItem.dataset.price;
+      
+      document.getElementById('modal').classList.remove('hidden');
+      document.getElementById('modal').classList.add('flex');
+    });
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('flex');
+      document.getElementById('modal').classList.add('hidden');
+    }
+    
+    document.getElementById('closeModal').addEventListener('click', closeModal);
+    document.getElementById('cancelBtn').addEventListener('click', closeModal);
+
+    document.getElementById('sendBtn').addEventListener('click', () => {
+      const invoiceId = generateInvoiceId();
+      const priceText = selectedItem.dataset.price;
+      const priceNum = parseInt(selectedItem.dataset.priceNum);
+      const productDesc = selectedItem.dataset.desc;
+      
+      const invoiceData = {
+        id: invoiceId,
+        date: new Date().toLocaleString('id-ID', { 
+          day: '2-digit', 
+          month: 'short', 
+          year: 'numeric', 
+          hour: '2-digit', 
+          minute: '2-digit' 
+        }),
+        product: selectedItem.dataset.name,
+        description: productDesc,
+        game: 'Duolingo Premium',
+        playerId: "-",
+        wa: "+62" + document.getElementById('inputWA').value,
+        price: priceNum,
+        total: priceNum,
+        paymentMethod: selectedPayment,
+        paymentCode: `${selectedPayment}-${Math.floor(Math.random() * 1000000000)}`,
+        status: 'waiting',
+        statusText: 'MENUNGGU PROSES ADMIN',
+        statusDesc: 'Pesanan sedang menunggu untuk diproses oleh admin',
+        timeline: [
+          { 
+            step: 'Invoice dibuat', 
+            time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }), 
+            status: 'completed' 
+          },
+          { 
+            step: 'Menunggu proses admin', 
+            time: 'Sedang berlangsung', 
+            status: 'active' 
+          },
+          { 
+            step: 'Undangan dikirim', 
+            time: '-', 
+            status: 'pending' 
+          }
+        ],
+        category: selectedItem.dataset.name.includes('Invite') ? 'Invite' : 'Head Account',
+        discountApplied: false,
+        serviceType: 'Duolingo Premium'
+      };
+      
+      const saved = saveInvoiceToStorage(invoiceData);
+      if (!saved) {
+        showNotification("Gagal menyimpan invoice, coba lagi", 'error');
+        return;
+      }
+      
+      // Pesan untuk WhatsApp Admin
+      const message = [
+        "HALO ADMIN DUOLINGO! 🦉",
+        "SAYA INGIN MEMBELI AKUN DUOLINGO PREMIUM",
+        "",
+        `📋 *INVOICE:* ${invoiceData.id}`,
+        `🎯 *PAKET:* ${invoiceData.product}`,
+        `📝 *DESKRIPSI:* ${invoiceData.description}`,
+        `💰 *HARGA:* ${priceText}`,
+        `💳 *METODE:* ${selectedPayment}`,
+        `📱 *WHATSAPP:* ${invoiceData.wa}`,
+        "",
+        "MOHON DIPROSES SEGERA, INVITE AKAN DIKIRIM KE WA SAYA. 🌍"
+      ].join("%0A");
+      
+      closeModal();
+      showNotification("Membuka WhatsApp untuk konfirmasi...", 'info');
+      
+      setTimeout(() => {
+        window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${message}`, '_blank');
+        setTimeout(() => {
+          showNotification(`Invoice ${invoiceId} berhasil dibuat!`, 'success');
+          
+          // Tampilkan informasi invoice kepada pengguna
+          const invoiceInfo = `
+✅ INVOICE BERHASIL DIBUAT!
+
+📋 NOMOR INVOICE: 
+${invoiceId}
+
+🎯 PAKET: ${invoiceData.product}
+💰 HARGA: ${priceText}
+💳 METODE: ${selectedPayment}
+📱 WHATSAPP: ${invoiceData.wa}
+
+🔍 Anda bisa mengecek status invoice di halaman Invoice Checker:
+1. Simpan nomor invoice: ${invoiceId}
+2. Klik tombol "CEK INVOICE SAYA"
+3. Atau buka: /invoice.html?id=${invoiceId}
+
+⏳ Status: Menunggu proses admin
+⏱️ Estimasi: 1-5 menit
+          `;
+          
+          alert(invoiceInfo);
+          
+          resetForm();
+        }, 1000);
+      }, 500);
+    });
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      initializeProducts();
+      initializePaymentOptions();
+      updateSummary();
+      
+      // Jika ada parameter invoice di URL, auto-buka invoice page
+      const urlParams = new URLSearchParams(window.location.search);
+      const invoiceId = urlParams.get('invoice');
+      if (invoiceId) {
+        window.open(`/invoice.html?id=${invoiceId}`, '_blank');
+      }
+    });
+  </script>
+</body>
+</html>

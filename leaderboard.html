@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaderboard - XyroStore</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- 1. PIXEL FONT (Google Fonts) -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  
+  <!-- 2. NORMAL FONT (Poppins) -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* --- FONT UTAMA (Wajib Pixel) --- */
+    body {
+      font-family: 'Press Start 2P', cursive; 
+      font-size: 12px;
+      line-height: 1.6;
+      background-color: #050505; 
+      color: white;
+      min-height: 100vh;
+    }
+
+    /* --- FONT KHUSUS (Normal) HANYA UNTUK DATA LEADERBOARD --- */
+    .font-sans-ui {
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #111; }
+    ::-webkit-scrollbar-thumb { background: #39FF14; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #2eb810; }
+
+    /* UTILITIES */
+    .text-neon-green { color: #39FF14; }
+    .text-neon-gold { color: #FFD700; }
+    
+    .pixel-border {
+      border: 2px solid #39FF14;
+      box-shadow: 0 0 5px rgba(57, 255, 20, 0.5), inset 0 0 5px rgba(57, 255, 20, 0.2);
+    }
+
+    .card {
+      background: rgba(15, 56, 15, 0.1); 
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(57, 255, 20, 0.2);
+      border-radius: 8px; 
+    }
+    
+    /* INPUT (Untuk Search) */
+    .input-retro {
+      background: #111;
+      border: 2px solid #39FF14;
+      color: #39FF14;
+      transition: all 0.3s;
+    }
+    .input-retro:focus {
+      outline: none;
+      box-shadow: 0 0 10px #39FF14;
+    }
+
+    /* BUTTONS */
+    .btn-neon {
+      background: #0F380F;
+      color: #39FF14;
+      border: 2px solid #39FF14;
+      transition: all 0.3s;
+      text-transform: uppercase;
+      font-weight: bold;
+      letter-spacing: 1px;
+      padding: 10px 20px;
+      font-family: 'Press Start 2P', cursive !important; 
+      cursor: pointer;
+    }
+    .btn-neon:hover {
+      background: #39FF14;
+      color: #000;
+      box-shadow: 0 0 15px #39FF14;
+    }
+    
+    /* Tab Active State */
+    .tab-btn.active {
+      background: #39FF14;
+      color: #000;
+      box-shadow: 0 0 10px #39FF14;
+    }
+
+    /* MOBILE MENU */
+    .mobile-menu-overlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8); z-index: 40; display: none; backdrop-filter: blur(2px);
+    }
+    .mobile-menu {
+      position: fixed; top: 0; left: 0; width: 280px; max-width: 80%; height: 100%; background: #0F380F;
+      z-index: 50; transform: translateX(-100%); transition: transform 0.3s ease-out; border-right: 2px solid #39FF14;
+      display: flex; flex-direction: column;
+      font-family: 'Press Start 2P', cursive !important;
+    }
+    .mobile-menu.active { transform: translateX(0); }
+    .mobile-menu-overlay.active { display: block; }
+
+    /* ANIMASI FADE IN DOWN */
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in-down {
+      animation: fadeInDown 0.5s ease-out forwards;
+    }
+    
+    /* LIST ITEM HOVER */
+    .leaderboard-item {
+        transition: all 0.2s;
+    }
+    .leaderboard-item:hover {
+        background-color: rgba(57, 255, 20, 0.1);
+        transform: translateX(5px);
+    }
+  </style>
+</head>
+<body class="selection:bg-[#39FF14] selection:text-black">
+
+<!-- NAVBAR SECTION (AMBIL DARI PROGRAM INVOICE) -->
+<div id="main-content">
+  <!-- NAVBAR ATAS -->
+  <header class="bg-[#111] border-b-4 border-[#39FF14] pixel-border sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+      
+      <!-- LOGO (Diperbaiki Ukurannya) -->
+      <div class="flex items-center space-x-3">
+        <!-- h-8 = tinggi 32px (mobile), md:h-10 = tinggi 40px (desktop), w-auto = lebar menyesuaikan -->
+        <img src="/img/LogoStore.png" 
+             alt="XyroStore Logo" 
+             class="h-8 w-auto md:h-10 object-contain drop-shadow-[0_0_6px_#39FF14]">
+        <span class="text-[15px] text-[#39FF14] tracking-widest font-bold hidden sm:block">XYROSTORE</span>
+      </div>
+
+      <!-- LANGUAGE (Desktop) -->
+      <div id="langBtn" class="hidden md:flex items-center px-3 py-2 border border-[#39FF14] cursor-pointer hover:bg-[#39FF14] hover:text-black transition text-[12px]">
+        <img src="https://www.iconarchive.com/download/i109166/wikipedia/flags/ID-Indonesia-Flag.1024.png" class="w-5 h-4 mr-2">
+        <span>ID / IDR</span>
+      </div>
+
+      <!-- HAMBURGER MENU -->
+      <button id="menu-btn" class="md:hidden border border-[#39FF14] p-2 text-[#39FF14]">
+        <i class="fas fa-bars text-[18px]"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- NAVBAR BAWAH (Desktop Only) -->
+  <nav class="hidden md:block bg-[#0F380F] border-b-2 border-[#39FF14]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between text-[12px] font-bold">
+      <div class="flex space-x-4">
+        <a href="/index.html" class="text-[#39FF14] hover:text-[#FFD700] transition">TOPUP</a>
+        <a href="/invoice.html" class="text-[#39FF14] hover:text-[#FFD700] transition">TRANSAKSI</a>
+        <a href="/leaderboard.html" class="text-[#FFD700] border-b-2 border-[#FFD700] pb-1">LEADERBOARD</a>
+      </div>
+      <div class="flex space-x-3">
+        <a href="#" class="text-[#39FF14] hover:text-[#FFD700] transition">MASUK</a>
+        <a href="#" class="text-[#39FF14] hover:text-[#FFD700] transition">DAFTAR</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- OVERLAY MENU MOBILE -->
+  <div id="mobile-menu-overlay" class="mobile-menu-overlay"></div>
+  <div id="mobile-menu" class="mobile-menu">
+    <div class="p-4 border-b-2 border-[#39FF14] bg-[#0F380F] flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <!-- Logo Mobile (Diperbaiki Ukurannya agar muat di sidebar) -->
+        <img src="/img/LogoStore.png" alt="Logo" class="w-10 h-6 object-contain drop-shadow-[0_0_6px_#39FF14]">
+        <span class="text-[14px] text-[#39FF14] tracking-widest font-bold">XYRO</span>
+      </div>
+      <button id="close-menu-btn" class="text-[#39FF14] hover:text-[#FFD700] text-[18px]"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="p-4 space-y-2">
+      <a href="/index.html" class="block py-3 px-4 bg-[#111] border-2 border-[#39FF14] text-[#39FF14] hover:bg-[#39FF14] hover:text-black transition-colors font-bold text-center text-[14px]">TOPUP</a>
+      <a href="/invoice.html" class="block py-3 px-4 bg-[#111] border-2 border-[#39FF14] text-[#39FF14] hover:bg-[#39FF14] hover:text-black transition-colors font-bold text-center text-[14px]">TRANSAKSI</a>
+      <a href="/leaderboard.html" class="block py-3 px-4 bg-[#111] border-2 border-[#FFD700] text-[#FFD700] hover:bg-[#FFD700] hover:text-black transition-colors font-bold text-center text-[14px] shadow-[0_0_10px_rgba(255,215,0,0.3)]">LEADERBOARD</a>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN PAGE CONTENT (LEADERBOARD) -->
+<div class="max-w-6xl mx-auto px-4 py-8 md:py-12 fade-in">
+  
+  <!-- HEADER SECTION -->
+  <div class="text-center mb-10">
+    <h1 class="text-2xl md:text-4xl font-bold text-white mb-3">
+      <span class="text-[#39FF14]">HALL OF</span> <span class="text-[#FFD700]">FAME</span>
+    </h1>
+    <p class="text-gray-400 text-[10px] md:text-[12px] leading-relaxed max-w-2xl mx-auto">
+      Daftar Top Sultan yang paling royal melakukan Top Up di XyroStore.<br>
+      Jangan sampai ketinggalan, jadilah yang nomor satu!
+    </p>
+  </div>
+
+  <!-- TAB NAVIGATION (Styled like Buttons) -->
+  <div class="flex flex-wrap justify-center gap-2 md:gap-4 mb-8">
+    <button onclick="switchTab('today')" id="btn-today" class="tab-btn btn-neon active text-[10px] md:text-[12px] py-3 px-4 md:px-8">
+      HARI INI
+    </button>
+    <button onclick="switchTab('week')" id="btn-week" class="tab-btn btn-neon text-[10px] md:text-[12px] py-3 px-4 md:px-8">
+      MINGGU INI
+    </button>
+    <button onclick="switchTab('month')" id="btn-month" class="tab-btn btn-neon text-[10px] md:text-[12px] py-3 px-4 md:px-8">
+      BULAN INI
+    </button>
+  </div>
+
+  <!-- LEADERBOARD CONTAINER -->
+  <div class="card border-l-4 border-l-[#39FF14] overflow-hidden">
+    
+    <!-- TABLE HEADER (Desktop Only) -->
+    <div class="hidden md:grid grid-cols-12 gap-4 bg-[#0F380F]/50 p-4 border-b border-[#39FF14]">
+      <div class="col-span-1 text-[#FFD700] text-center font-bold">#</div>
+      <div class="col-span-6 text-[#FFD700] font-bold">USER</div>
+      <div class="col-span-5 text-right text-[#FFD700] font-bold">TOTAL TOP UP</div>
+    </div>
+
+    <!-- CONTENT TABS -->
+    <div id="content-area" class="min-h-[400px]">
+      
+      <!-- TAB HARI INI -->
+      <div id="tab-today" class="tab-content block">
+        <!-- Rank 1 -->
+        <div class="leaderboard-item flex items-center justify-between p-4 border-b border-gray-800 bg-[#FFD700]/5">
+          <div class="flex items-center gap-4">
+            <!-- Rank Badge -->
+            <div class="w-10 h-10 flex items-center justify-center bg-[#FFD700] text-black font-black text-lg rounded border-2 border-[#FFD700] shadow-[0_0_10px_#FFD700]">1</div>
+            <!-- Avatar -->
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=SultanBebas" alt="Avatar" class="w-12 h-12 rounded-full border-2 border-[#39FF14] bg-[#111]">
+            <!-- User Info -->
+            <div>
+              <p class="font-sans-ui text-white font-bold text-[15px] leading-tight">SultanBebas</p>
+              <p class="text-[10px] text-[#39FF14] mt-1">Mobile Legends</p>
+            </div>
+          </div>
+          <!-- Amount -->
+          <div class="text-right">
+            <p class="font-sans-ui text-[#FFD700] font-bold text-[18px] font-mono">Rp 2.500.000</p>
+          </div>
+        </div>
+
+        <!-- Rank 2 -->
+        <div class="leaderboard-item flex items-center justify-between p-4 border-b border-gray-800">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 flex items-center justify-center bg-gray-300 text-black font-black text-lg rounded border-2 border-gray-300">2</div>
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=ProGamer99" alt="Avatar" class="w-12 h-12 rounded-full border-2 border-gray-500 bg-[#111]">
+            <div>
+              <p class="font-sans-ui text-white font-bold text-[15px] leading-tight">ProGamer99</p>
+              <p class="text-[10px] text-gray-400 mt-1">Free Fire</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="font-sans-ui text-gray-200 font-bold text-[16px] font-mono">Rp 1.200.000</p>
+          </div>
+        </div>
+
+        <!-- Rank 3 -->
+        <div class="leaderboard-item flex items-center justify-between p-4 border-b border-gray-800">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 flex items-center justify-center bg-orange-700 text-white font-black text-lg rounded border-2 border-orange-700">3</div>
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=MemberVip" alt="Avatar" class="w-12 h-12 rounded-full border-2 border-gray-500 bg-[#111]">
+            <div>
+              <p class="font-sans-ui text-white font-bold text-[15px] leading-tight">MemberVip</p>
+              <p class="text-[10px] text-gray-400 mt-1">PUBG Mobile</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="font-sans-ui text-gray-200 font-bold text-[16px] font-mono">Rp 850.000</p>
+          </div>
+        </div>
+
+        <!-- Rank 4 -->
+        <div class="leaderboard-item flex items-center justify-between p-4 border-b border-gray-800">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 flex items-center justify-center text-gray-600 font-bold text-lg">4</div>
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=DiamondHunter" alt="Avatar" class="w-10 h-10 rounded-full border border-gray-700 bg-[#111]">
+            <div>
+              <p class="font-sans-ui text-gray-300 font-bold text-[14px] leading-tight">DiamondHunter</p>
+              <p class="text-[10px] text-gray-500 mt-1">Genshin Impact</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="font-sans-ui text-gray-400 font-bold text-[14px] font-mono">Rp 500.000</p>
+          </div>
+        </div>
+        
+        <!-- Rank 5 -->
+        <div class="leaderboard-item flex items-center justify-between p-4 border-b border-gray-800">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 flex items-center justify-center text-gray-600 font-bold text-lg">5</div>
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=RinaGamer" alt="Avatar" class="w-10 h-10 rounded-full border border-gray-700 bg-[#111]">
+            <div>
+              <p class="font-sans-ui text-gray-300 font-bold text-[14px] leading-tight">RinaGamer</p>
+              <p class="text-[10px] text-gray-500 mt-1">Valorant</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="font-sans-ui text-gray-400 font-bold text-[14px] font-mono">Rp 450.000</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB MINGGU INI (Hidden by default) -->
+      <div id="tab-week" class="tab-content hidden">
+        <!-- Rank 1 -->
+        <div class="leaderboard-item flex items-center justify-between p-4 border-b border-gray-800 bg-[#FFD700]/5">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 flex items-center justify-center bg-[#FFD700] text-black font-black text-lg rounded border-2 border-[#FFD700] shadow-[0_0_10px_#FFD700]">1</div>
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=RajaSultan" alt="Avatar" class="w-12 h-12 rounded-full border-2 border-[#39FF14] bg-[#111]">
+            <div>
+              <p class="font-sans-ui text-white font-bold text-[15px] leading-tight">RajaSultan</p>
+              <p class="text-[10px] text-[#39FF14] mt-1">Higgs Domino</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="font-sans-ui text-[#FFD700] font-bold text-[18px] font-mono">Rp 15.000.000</p>
+          </div>
+        </div>
+        <!-- Rank 2 -->
+        <div class="leaderboard-item flex items-center justify-between p-4 border-b border-gray-800">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 flex items-center justify-center bg-gray-300 text-black font-black text-lg rounded border-2 border-gray-300">2</div>
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=BossKucing" alt="Avatar" class="w-12 h-12 rounded-full border-2 border-gray-500 bg-[#111]">
+            <div>
+              <p class="font-sans-ui text-white font-bold text-[15px] leading-tight">BossKucing</p>
+              <p class="text-[10px] text-gray-400 mt-1">Call of Duty</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="font-sans-ui text-gray-200 font-bold text-[16px] font-mono">Rp 8.500.000</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB BULAN INI (Hidden by default) -->
+      <div id="tab-month" class="tab-content hidden">
+        <!-- Rank 1 -->
+        <div class="leaderboard-item flex items-center justify-between p-4 border-b border-gray-800 bg-[#FFD700]/5">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 flex items-center justify-center bg-[#FFD700] text-black font-black text-lg rounded border-2 border-[#FFD700] shadow-[0_0_10px_#FFD700]">1</div>
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=DewaSlot88" alt="Avatar" class="w-12 h-12 rounded-full border-2 border-[#39FF14] bg-[#111]">
+            <div>
+              <p class="font-sans-ui text-white font-bold text-[15px] leading-tight">DewaSlot88</p>
+              <p class="text-[10px] text-[#39FF14] mt-1">Various Games</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="font-sans-ui text-[#FFD700] font-bold text-[18px] font-mono">Rp 45.000.000</p>
+          </div>
+        </div>
+        <!-- Rank 2 -->
+        <div class="leaderboard-item flex items-center justify-between p-4 border-b border-gray-800">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 flex items-center justify-center bg-gray-300 text-black font-black text-lg rounded border-2 border-gray-300">2</div>
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=SultanSejati" alt="Avatar" class="w-12 h-12 rounded-full border-2 border-gray-500 bg-[#111]">
+            <div>
+              <p class="font-sans-ui text-white font-bold text-[15px] leading-tight">SultanSejati</p>
+              <p class="text-[10px] text-gray-400 mt-1">Genshin Impact</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="font-sans-ui text-gray-200 font-bold text-[16px] font-mono">Rp 30.000.000</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    
+    <!-- FOOTER CARD -->
+    <div class="bg-[#0F380F]/20 p-3 text-center border-t border-[#39FF14]/30">
+      <p class="text-[9px] text-gray-500 font-sans-ui">Data diperbarui setiap 5 menit secara Real-Time.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="mt-12 border-t border-[#39FF14] bg-[#050505] py-8">
+  <div class="max-w-6xl mx-auto px-4 text-center">
+    <p class="text-[#39FF14] font-bold text-2xl mb-2">XYROSTORE</p>
+    <p class="text-gray-500 text-[10px]">&copy; 2024 XyroStore. All Rights Reserved.</p>
+  </div>
+</footer>
+
+<!-- JAVASCRIPT LOGIC -->
+<script>
+  // === LOGIC TAB SWITCHING ===
+  function switchTab(tabName) {
+    // 1. Hide all tab content
+    const contents = document.querySelectorAll('.tab-content');
+    contents.forEach(content => {
+      content.classList.add('hidden');
+      content.classList.remove('block');
+    });
+
+    // 2. Show selected content
+    const activeTab = document.getElementById(`tab-${tabName}`);
+    if (activeTab) {
+      activeTab.classList.remove('hidden');
+      activeTab.classList.add('block');
+      // Re-trigger animation
+      activeTab.classList.remove('fade-in-down');
+      void activeTab.offsetWidth; // trigger reflow
+      activeTab.classList.add('fade-in-down');
+    }
+
+    // 3. Reset button styles
+    const buttons = document.querySelectorAll('.tab-btn');
+    buttons.forEach(btn => {
+      btn.classList.remove('active');
+    });
+
+    // 4. Set active button style
+    const activeBtn = document.getElementById(`btn-${tabName}`);
+    if (activeBtn) {
+      activeBtn.classList.add('active');
+    }
+  }
+
+  // === LOGIC MOBILE MENU (AMBIL DARI KODE INVOICE) ===
+  const menuBtn = document.getElementById("menu-btn");
+  const mobileMenu = document.getElementById("mobile-menu");
+  const closeMenuBtn = document.getElementById("close-menu-btn");
+  const mobileMenuOverlay = document.getElementById("mobile-menu-overlay");
+
+  function toggleMenu() {
+    mobileMenu.classList.toggle("active");
+    mobileMenuOverlay.classList.toggle("active");
+    document.body.style.overflow = mobileMenu.classList.contains("active") ? "hidden" : "";
+  }
+
+  menuBtn.addEventListener("click", toggleMenu);
+  closeMenuBtn.addEventListener("click", toggleMenu);
+  mobileMenuOverlay.addEventListener("click", toggleMenu);
+
+  // Close menu on escape key
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mobileMenu.classList.contains("active")) {
+      toggleMenu();
+    }
+  });
+</script>
+
+</body>
+</html>

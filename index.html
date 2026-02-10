@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XyroStore</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.cdnfonts.com/css/press-start-2p" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Semua style CSS tetap sama seperti sebelumnya */
+    body {
+      font-family: 'Press Start 2P', cursive;
+      scroll-behavior: smooth;
+    }
+    
+    /* Loading Screen Styles - DISEMBUNYIKAN DEFAULT */
+    #loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #000;
+      display: none; /* DISEMBUNYIKAN SECARA DEFAULT */
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      overflow: hidden;
+    }
+    
+    #loading-screen.show {
+      display: flex; /* DITAMPILKAN HANYA JIKA DIPERLUKAN */
+    }
+    
+    .loading-video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.3;
+    }
+    
+    .loading-content {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      width: 80%;
+      max-width: 600px;
+    }
+    
+    .loading-logo {
+      margin-bottom: 2rem;
+    }
+    
+    .loading-text {
+      color: #39FF14;
+      font-size: 1.5rem;
+      margin-bottom: 2rem;
+      text-shadow: 0 0 10px #39FF14;
+    }
+    
+    .loading-bar-container {
+      width: 100%;
+      height: 20px;
+      background-color: #111;
+      border: 2px solid #39FF14;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .loading-bar {
+      height: 100%;
+      width: 0%;
+      background-color: #39FF14;
+      transition: width 0.3s ease;
+    }
+    
+    .loading-percentage {
+      color: #39FF14;
+      margin-top: 1rem;
+      font-size: 0.8rem;
+    }
+    
+    .pixel-border {
+      border: 2px solid #39FF14;
+      box-shadow: 0 0 8px #39FF14;
+    }
+    
+    .pixel-btn:hover {
+      background-color: #39FF14 !important;
+      color: #000 !important;
+      text-shadow: none !important;
+    }
+    
+    /* Animasi teks loading */
+    @keyframes textGlow {
+      0%, 100% { text-shadow: 0 0 10px #39FF14; }
+      50% { text-shadow: 0 0 20px #39FF14, 0 0 30px #39FF14; }
+    }
+    
+    .glow-text {
+      animation: textGlow 2s infinite;
+    }
+    
+    /* Animasi pixel */
+    @keyframes pixelMove {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-100vh); }
+    }
+    
+    .pixel {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background-color: #39FF14;
+      opacity: 0.7;
+      z-index: 5;
+    }
+    
+    /* Animasi menu slide dari kiri */
+    @keyframes slideFromLeft {
+      from { 
+        opacity: 0; 
+        transform: translateX(-100%); 
+      }
+      to { 
+        opacity: 1; 
+        transform: translateX(0); 
+      }
+    }
+    @keyframes slideToLeft {
+      from { 
+        opacity: 1; 
+        transform: translateX(0); 
+      }
+      to { 
+        opacity: 0; 
+        transform: translateX(-100%); 
+      }
+    }
+    .slide-from-left {
+      animation: slideFromLeft 0.3s ease-out forwards;
+    }
+    .slide-to-left {
+      animation: slideToLeft 0.3s ease-out forwards;
+    }
+    
+    /* Overlay untuk background */
+    .mobile-menu-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 40;
+      display: none;
+    }
+    
+    /* Styling untuk menu mobile */
+    .mobile-menu {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 80%;
+      max-width: 320px;
+      background: #000;
+      border-right: 4px solid #39FF14;
+      z-index: 50;
+      transform: translateX(-100%);
+      transition: transform 0.3s ease-out;
+      overflow-y: auto;
+    }
+    
+    .mobile-menu.open {
+      transform: translateX(0);
+    }
+    
+    /* Scrollbar styling untuk menu mobile */
+    .mobile-menu::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    .mobile-menu::-webkit-scrollbar-track {
+      background: #111;
+    }
+    
+    .mobile-menu::-webkit-scrollbar-thumb {
+      background: #39FF14;
+      border-radius: 3px;
+    }
+    
+    /* Animasi scroll ke atas */
+    .scroll-to-top {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 50px;
+      height: 50px;
+      background-color: #39FF14;
+      color: #000;
+      border: 2px solid #39FF14;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 10px #39FF14;
+    }
+    
+    .scroll-to-top.show {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .scroll-to-top:hover {
+      background-color: #FFD700;
+      border-color: #FFD700;
+      transform: scale(1.1);
+    }
+    
+    /* Animasi untuk elemen saat scroll */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    /* Animasi untuk tombol "Tampilkan Lebih Banyak/Sedikit" */
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    
+    .pulse-animation {
+      animation: pulse 2s infinite;
+    }
+    
+    /* STYLING BARU UNTUK GAME ICON GRID - TANPA BORDER */
+    .game-icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 25px;
+    }
+    
+    @media (min-width: 768px) {
+      .game-icon-grid {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 30px;
+      }
+    }
+    
+    @media (min-width: 1024px) {
+      .game-icon-grid {
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 35px;
+      }
+    }
+    
+    .game-icon-item {
+      position: relative;
+      background: transparent;
+      border-radius: 12px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 0;
+    }
+    
+    .game-icon-item:hover {
+      transform: translateY(-5px);
+    }
+    
+    .game-icon {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 10px rgba(57, 255, 20, 0.3);
+    }
+    
+    @media (min-width: 768px) {
+      .game-icon {
+        width: 120px;
+        height: 120px;
+      }
+    }
+    
+    @media (min-width: 1024px) {
+      .game-icon {
+        width: 140px;
+        height: 140px;
+      }
+    }
+    
+    .game-info {
+      text-align: center;
+      padding: 10px 5px 0;
+      width: 100%;
+    }
+    
+    .game-name {
+      color: #FFD700;
+      font-size: 10px;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      line-height: 1.3;
+      text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+    }
+    
+    .game-developer {
+      color: #39FF14;
+      font-size: 8px;
+      line-height: 1.2;
+      opacity: 0.8;
+    }
+    
+    .game-link {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    
+    /* Animasi untuk game icon */
+    @keyframes iconGlow {
+      0%, 100% { box-shadow: 0 0 5px rgba(57, 255, 20, 0.3); }
+      50% { box-shadow: 0 0 15px rgba(57, 255, 20, 0.6); }
+    }
+    
+    .game-icon {
+      animation: iconGlow 3s infinite;
+    }
+    
+    /* STYLING UNTUK SECTION POPULER SEKARANG */
+    .populer-card {
+        width: 100%;
+        height: 152px;
+        background: #111;
+        border: 2px solid #39FF14;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+    
+    .populer-card:hover {
+        box-shadow: 0 0 15px #39FF14;
+        transform: translateY(-5px);
+    }
+    
+    .populer-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: grayscale(100%);
+        transition: filter 0.3s ease;
+    }
+    
+    .populer-card:hover .populer-image {
+        filter: grayscale(0%);
+    }
+    
+    .populer-info {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(0, 0, 0, 0.8);
+        padding: 8px;
+        border-top: 2px solid #39FF14;
+    }
+    
+    .populer-name {
+        color: #FFD700;
+        font-size: 10px;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        line-height: 1.3;
+    }
+    
+    .populer-developer {
+        color: #39FF14;
+        font-size: 8px;
+        line-height: 1.2;
+    }
+    
+    /* GRID LAYOUT */
+    .populer-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+    
+    /* Desktop - 4 kolom */
+    @media (min-width: 1024px) {
+        .populer-grid {
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        
+        .populer-card {
+            height: 180px;
+        }
+    }
+    
+    /* Tablet - 3 kolom */
+    @media (min-width: 768px) and (max-width: 1023px) {
+        .populer-grid {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+        
+        .populer-card {
+            height: 160px;
+        }
+    }
+    
+    /* Mobile - 2 kolom (default) */
+    @media (max-width: 767px) {
+        .populer-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        
+        .populer-card {
+            height: 140px;
+        }
+        
+        .populer-name {
+            font-size: 8px;
+        }
+        
+        .populer-developer {
+            font-size: 7px;
+        }
+    }
+    
+    /* Very small mobile */
+    @media (max-width: 380px) {
+        .populer-grid {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        
+        .populer-card {
+            height: 120px;
+        }
+    }
+    
+    .section-title {
+        text-shadow: 0 0 10px #39FF14;
+    }
+    
+    /* Scroll horizontal untuk mobile jika diperlukan */
+    .scroll-container {
+        width: 100%;
+        overflow-x: auto;
+        padding-bottom: 10px;
+    }
+    
+    .scroll-grid {
+        display: grid;
+        grid-template-columns: repeat(8, 280px);
+        gap: 12px;
+    }
+    
+    @media (min-width: 768px) {
+        .scroll-container {
+            overflow-x: visible;
+        }
+        
+        .scroll-grid {
+            grid-template-columns: repeat(4, 1fr);
+            width: 100%;
+        }
+    }
+    
+    /* Style untuk hasil pencarian mobile */
+    .mobile-search-results-container {
+      position: relative;
+      z-index: 60;
+    }
+    
+    .mobile-search-results {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #111;
+      border: 2px solid #39FF14;
+      border-top: none;
+      max-height: 300px;
+      overflow-y: auto;
+      z-index: 100;
+      display: none;
+    }
+    
+    .mobile-search-results.show {
+      display: block;
+    }
+  </style>
+</head>
+<body class="bg-[#000000] text-[#39FF14]">
+
+<!-- LOADING SCREEN - DISEMBUNYIKAN DEFAULT -->
+<div id="loading-screen">
+  <!-- Background Video -->
+  <video class="loading-video" autoplay muted loop playsinline>
+    <source src="vidio/videoplayback.mp4" type="video/mp4">
+    <source src="https://assets.mixkit.co/videos/preview/mixkit-abstract-digital-grid-53857-large.webm" type="video/webm">
+    Your browser does not support the video tag.
+  </video>
+  
+  <!-- Pixel Animation Overlay -->
+  <div id="pixel-container"></div>
+  
+  <!-- Loading Content -->
+  <div class="loading-content">
+    <div class="loading-logo">
+      <img src="img/LogoStore.png" 
+           alt="XyroStore Logo" 
+           style="width:139.5px; height:80px;" 
+           class="object-contain drop-shadow-[0_0_15px_#39FF14] mx-auto mb-4">
+      <h1 class="text-2xl md:text-3xl text-[#39FF14] tracking-widest glow-text">XYROSTORE</h1>
+    </div>
+    
+    <div class="loading-text glow-text">
+      Website Sedang Memulai Tunggu nya...
+    </div>
+    
+    <div class="loading-bar-container pixel-border">
+      <div id="loading-bar" class="loading-bar"></div>
+    </div>
+    
+    <div id="loading-percentage" class="loading-percentage">0%</div>
+    
+    <div class="mt-6 text-xs text-[#39FF14] opacity-70">
+      PREPARING THE ULTIMATE GAMING EXPERIENCE
+    </div>
+  </div>
+</div>
+
+<!-- KONTEN UTAMA WEBSITE (DITAMPILKAN LANGSUNG) -->
+<div id="main-content">
+  <!-- NAVBAR ATAS -->
+  <header class="bg-[#111] border-b-4 border-[#39FF14] pixel-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+      
+      <!-- LOGO -->
+      <div class="flex items-center space-x-3">
+        <img src="img/LogoStore.png" 
+             alt="XyroStore Logo" 
+             style="width:69.75px; height:40px;" 
+             class="object-contain drop-shadow-[0_0_6px_#39FF14]">
+        <span class="text-xl text-[#39FF14] tracking-widest">XYROSTORE</span>
+      </div>
+
+      <!-- SEARCH BAR -->
+      <div class="hidden md:flex flex-1 mx-6 relative">
+        <input 
+          type="text" 
+          id="navbarSearchInput"
+          placeholder="CARI GAME, APPS..." 
+          class="w-full bg-[#222222] text-[#39FF14] text-xs px-4 py-2 rounded-none border border-[#39FF14] focus:outline-none placeholder-[#39FF14]/60"
+        >
+        <!-- HASIL PENCARIAN DROPDOWN -->
+        <div id="navbarSearchResults" class="absolute top-full left-0 right-0 bg-[#111] border-2 border-[#39FF14] border-t-0 mt-1 z-50 hidden max-h-96 overflow-y-auto">
+          <div class="p-3 border-b border-[#39FF14] bg-[#0F380F]">
+            <div class="flex justify-between items-center">
+              <span class="text-[#FFD700] text-xs">HASIL PENCARIAN</span>
+              <span id="navbarResultCount" class="text-[#39FF14] text-[10px]"></span>
+            </div>
+          </div>
+          <div id="navbarSearchResultsList" class="p-2 space-y-2">
+            <!-- Hasil pencarian akan muncul di sini -->
+          </div>
+          <div id="navbarNoResults" class="hidden p-4 text-center">
+            <p class="text-[#39FF14] text-xs">Tidak ada hasil yang ditemukan</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- LANGUAGE / CURRENCY -->
+      <div id="langBtn" class="hidden md:flex items-center px-3 py-2 border border-[#39FF14] cursor-pointer hover:bg-[#39FF14] hover:text-black transition">
+        <img src="https://flagcdn.com/w20/id.png" class="w-5 h-4 mr-2">
+        <span class="text-xs">ID / IDR</span>
+      </div>
+
+      <!-- HAMBURGER MENU -->
+      <button id="menu-btn" class="md:hidden border border-[#39FF14] p-2 text-[#39FF14]">
+        ☰
+      </button>
+    </div>
+  </header>
+
+  <!-- NAVBAR BAWAH (Desktop Only) -->
+  <nav class="hidden md:block bg-[#0F380F] border-b-2 border-[#39FF14]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between text-xs">
+      
+      <!-- MENU -->
+      <div class="flex space-x-4">
+        <a href="/index.html" class="text-[#FFD700] border-b-2 border-[#FFD700] pb-1">TOPUP</a>
+        <a href="/invoice.html" class="hover:text-[#FFD700]">TRANSAKSI</a>
+        <a href="/leaderboard.html" class="hover:text-[#FFD700]">LEADERBOARD</a>
+      </div>
+
+      <!-- LOGIN & REGISTER -->
+      <div class="flex space-x-3">
+        <a href="#" class="hover:text-[#FFD700]">MASUK</a>
+        <a href="#" class="hover:text-[#FFD700]">DAFTAR</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- OVERLAY UNTUK MOBILE MENU -->
+  <div id="mobile-menu-overlay" class="mobile-menu-overlay"></div>
+
+  <!-- MENU MOBILE (Slide dari kiri) -->
+  <div id="mobile-menu" class="mobile-menu">
+    <!-- HEADER MOBILE MENU -->
+    <div class="p-4 border-b-2 border-[#39FF14] bg-[#0F380F]">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <img src="img/LogoStore.png" 
+               alt="XyroStore Logo" 
+               style="width:52.31px; height:30px;" 
+               class="object-contain drop-shadow-[0_0_6px_#39FF14]">
+          <span class="text-lg text-[#39FF14] tracking-widest">XYROSTORE</span>
+        </div>
+        <button id="close-menu-btn" class="text-[#39FF14] hover:text-[#FFD700] text-lg">
+          ✖
+        </button>
+      </div>
+    </div>
+
+    <!-- CONTENT MOBILE MENU -->
+    <div class="p-4 space-y-4 overflow-y-auto h-[calc(100%-80px)]">
+      <!-- SEARCH BAR MOBILE - DIUBAH -->
+      <div class="mobile-search-results-container">
+        <input 
+          type="text" 
+          id="mobileSearchInput"
+          placeholder="CARI GAME, APPS..." 
+          class="w-full bg-[#222222] text-[#39FF14] text-xs px-4 py-2 border-2 border-[#39FF14] focus:outline-none placeholder-[#39FF14]/60"
+        >
+        <!-- HASIL PENCARIAN MOBILE YANG DIPERBAIKI -->
+        <div id="mobileSearchResults" class="mobile-search-results">
+          <div class="p-3 border-b border-[#39FF14] bg-[#0F380F]">
+            <div class="flex justify-between items-center">
+              <span class="text-[#FFD700] text-xs">HASIL PENCARIAN</span>
+              <span id="mobileResultCount" class="text-[#39FF14] text-[10px]">0 hasil</span>
+            </div>
+          </div>
+          <div id="mobileSearchResultsList" class="p-2 space-y-2 max-h-64 overflow-y-auto">
+            <!-- Hasil pencarian akan muncul di sini -->
+          </div>
+          <div id="mobileNoResults" class="hidden p-4 text-center">
+            <p class="text-[#39FF14] text-xs">Tidak ada hasil yang ditemukan</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- MENU ITEMS -->
+      <div class="space-y-2">
+        <a href="/index.html" class="block py-3 px-4 bg-[#111] border-2 border-[#39FF14] text-[#FFD700] hover:bg-[#39FF14] hover:text-black transition-colors">
+          TOPUP
+        </a>
+        <a href="/invoice.html" class="block py-3 px-4 bg-[#111] border-2 border-[#39FF14] text-[#39FF14] hover:bg-[#39FF14] hover:text-black transition-colors">
+          TRANSAKSI
+        </a>
+        <a href="/leaderboard.html" class="block py-3 px-4 bg-[#111] border-2 border-[#39FF14] text-[#39FF14] hover:bg-[#39FF14] hover:text-black transition-colors">
+          LEADERBOARD
+        </a>
+      </div>
+
+      <!-- LOGIN & REGISTER -->
+      <div class="pt-4 border-t-2 border-[#39FF14]">
+        <div class="space-y-2">
+          <a href="#" class="block py-3 px-4 bg-[#0F380F] border-2 border-[#39FF14] text-[#39FF14] hover:bg-[#39FF14] hover:text-black transition-colors text-center">
+            MASUK
+          </a>
+          <a href="#" class="block py-3 px-4 bg-[#111] border-2 border-[#39FF14] text-[#39FF14] hover:bg-[#39FF14] hover:text-black transition-colors text-center">
+            DAFTAR
+          </a>
+        </div>
+      </div>
+
+      <!-- LANGUAGE SWITCHER MOBILE -->
+      <div class="pt-4 border-t-2 border-[#39FF14]">
+        <button id="mobile-lang-btn" class="w-full py-3 px-4 bg-[#111] border-2 border-[#39FF14] text-[#39FF14] hover:bg-[#39FF14] hover:text-black transition-colors flex items-center justify-center">
+          <img src="https://flagcdn.com/w20/id.png" class="w-4 h-3 mr-2">
+          <span class="text-xs">ID / IDR</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POPUP (tetap sama) -->
+  <div id="popup" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+    <div class="bg-[#111] p-6 border-4 border-[#39FF14] pixel-border w-11/12 md:w-[500px]">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-sm text-[#FFD700]">PILIH LOKASI & BAHASA</h2>
+        <button id="closePopup" class="text-[#39FF14] text-lg hover:text-[#FFD700]">✖</button>
+      </div>
+
+      <div class="space-y-5 text-xs">
+        <!-- Lokasi -->
+        <div>
+          <p class="mb-2 text-[#FFD700]">LOKASI</p>
+          <div class="grid grid-cols-2 gap-3">
+            <button class="pixel-btn border border-[#39FF14] px-3 py-2 bg-[#222222] flex items-center">
+              <img src="https://flagcdn.com/w20/id.png" class="mr-2">INDONESIA
+            </button>
+            <button class="pixel-btn border border-[#39FF14] px-3 py-2 bg-[#222222] flex items-center">
+              <img src="https://flagcdn.com/w20/my.png" class="mr-2">MALAYSIA
+            </button>
+            <button class="pixel-btn border border-[#39FF14] px-3 py-2 bg-[#222222] flex items-center">
+              <img src="https://flagcdn.com/w20/sg.png" class="mr-2">SINGAPORE
+            </button>
+            <button class="pixel-btn border border-[#39FF14] px-3 py-2 bg-[#222222] flex items-center">
+              <img src="https://flagcdn.com/w20/th.png" class="mr-2">THAILAND
+            </button>
+          </div>
+        </div>
+
+        <!-- Bahasa -->
+        <div>
+          <p class="mb-2 text-[#FFD700]">BAHASA</p>
+          <div class="grid grid-cols-2 gap-3">
+            <button class="pixel-btn border border-[#39FF14] px-3 py-2 bg-[#222222] flex items-center">
+              <img src="https://flagcdn.com/w20/id.png" class="mr-2">ID
+            </button>
+            <button class="pixel-btn border border-[#39FF14] px-3 py-2 bg-[#222222] flex items-center">
+              <img src="https://flagcdn.com/w20/gb.png" class="mr-2">EN
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION PROMO SLIDER - DITAMBAH MENJADI 5 IKLAN -->
+  <section class="w-full bg-[#000] border-t-4 border-[#39FF14] py-4 md:py-6 relative overflow-hidden">
+    <!-- Background Video -->
+    <div class="absolute inset-0 z-0">
+      <video 
+        autoplay 
+        muted 
+        loop 
+        playsinline 
+        class="w-full h-full object-cover opacity-30"
+      >
+        <source src="vidio/videoplayback.mp4" type="video/mp4">
+        <source src="https://assets.mixkit.co/videos/preview/mixkit-abstract-digital-grid-53857-large.webm" type="video/webm">
+        Your browser does not support the video tag.
+      </video>
+      <!-- Overlay untuk meningkatkan kontras -->
+      <div class="absolute inset-0 bg-gradient-to-b from-black/60 to-black/40"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 relative z-10">
+      <div class="relative overflow-hidden rounded-lg border-2 border-[#39FF14] shadow-[0_0_20px_#39FF14] bg-black/50 backdrop-blur-sm">
+
+        <!-- Wrapper Slide -->
+        <div id="promoSlider" class="flex transition-transform duration-700 ease-in-out">
+          
+          <!-- SLIDE 1 -->
+          <div class="min-w-full">
+            <!-- Desktop -->
+            <img src="img/Benner Game.png" 
+                 alt="Promo 1 Desktop" 
+                 class="hidden md:block w-full h-auto">
+            <!-- Mobile -->
+            <img src="img/Benner Game.png" 
+                 alt="Promo 1 Mobile" 
+                 class="block md:hidden w-full h-auto">
+          </div>
+
+          <!-- SLIDE 2 -->
+          <div class="min-w-full">
+            <!-- Desktop -->
+            <img src="img/Benner New.png" 
+                 alt="Promo 2 Desktop" 
+                 class="hidden md:block w-full h-auto">
+            <!-- Mobile -->
+            <img src="img/Benner New.png" 
+                 alt="Promo 2 Mobile" 
+                 class="block md:hidden w-full h-auto">
+          </div>
+
+          <!-- SLIDE 3 -->
+          <div class="min-w-full">
+            <!-- Desktop -->
+            <img src="img/Free Diamond.png" 
+                 alt="Promo 3 Desktop" 
+                 class="hidden md:block w-full h-auto">
+            <!-- Mobile -->
+            <img src="img/Free Diamond.png" 
+                 alt="Promo 3 Mobile" 
+                 class="block md:hidden w-full h-auto">
+          </div>
+
+          <!-- SLIDE 4 - DITAMBAH -->
+          <div class="min-w-full">
+            <!-- Desktop -->
+            <img src="https://i.pinimg.com/736x/ef/bc/76/efbc766e0e7208885004c0fcf5f0a4e2.jpg" 
+                 alt="Promo 4 Desktop - Special Discount" 
+                 class="hidden md:block w-full h-auto">
+            <!-- Mobile -->
+            <img src="https://i.pinimg.com/736x/ef/bc/76/efbc766e0e7208885004c0fcf5f0a4e2.jpg" 
+                 alt="Promo 4 Mobile - Special Discount" 
+                 class="block md:hidden w-full h-auto">
+          </div>
+
+          <!-- SLIDE 5 - DITAMBAH -->
+          <div class="min-w-full">
+            <!-- Desktop -->
+            <img src="https://i.pinimg.com/736x/8c/07/6e/8c076e1d2f7de9a7a1c31e579404a0c2.jpg" 
+                 alt="Promo 5 Desktop - New Games" 
+                 class="hidden md:block w-full h-auto">
+            <!-- Mobile -->
+            <img src="https://i.pinimg.com/736x/8c/07/6e/8c076e1d2f7de9a7a1c31e579404a0c2.jpg" 
+                 alt="Promo 5 Mobile - New Games" 
+                 class="block md:hidden w-full h-auto">
+          </div>
+        </div>
+
+        <!-- PANAH KIRI -->
+        <button id="prevSlide" 
+                class="absolute left-3 top-1/2 -translate-y-1/2 bg-[#39FF14]/80 hover:bg-[#39FF14] text-black font-bold rounded-full w-10 h-10 flex items-center justify-center z-20 transition-all duration-300 shadow-lg">
+          ‹
+        </button>
+
+        <!-- PANAH KANAN -->
+        <button id="nextSlide" 
+                class="absolute right-3 top-1/2 -translate-y-1/2 bg-[#39FF14]/80 hover:bg-[#39FF14] text-black font-bold rounded-full w-10 h-10 flex items-center justify-center z-20 transition-all duration-300 shadow-lg">
+          ›
+        </button>
+
+        <!-- DOT NAVIGASI - DITAMBAH MENJADI 5 -->
+        <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex space-x-2 z-20">
+          <span class="dot w-3 h-3 bg-[#39FF14] rounded-full cursor-pointer shadow-lg"></span>
+          <span class="dot w-3 h-3 bg-[#39FF14]/40 rounded-full cursor-pointer shadow-lg"></span>
+          <span class="dot w-3 h-3 bg-[#39FF14]/40 rounded-full cursor-pointer shadow-lg"></span>
+          <span class="dot w-3 h-3 bg-[#39FF14]/40 rounded-full cursor-pointer shadow-lg"></span>
+          <span class="dot w-3 h-3 bg-[#39FF14]/40 rounded-full cursor-pointer shadow-lg"></span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION POPULER SEKARANG -->
+<section class="w-full bg-[#000] py-8 md:py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+        <!-- JUDUL SECTION -->
+        <div class="flex items-center justify-center mb-8">
+            <div class="relative">
+                <h2 class="text-xl md:text-2xl text-[#39FF14] text-center px-6 py-2 border-2 border-[#39FF14] bg-[#111] pixel-border section-title">
+                    POPULER SEKARANG
+                </h2>
+                <div class="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-4 h-4 bg-[#000] rotate-45 border-r-2 border-b-2 border-[#39FF14]"></div>
+            </div>
+        </div>
+
+        <!-- GRID PRODUK POPULER YANG DIPERBAIKI -->
+        <div class="populer-grid">
+            
+            <!-- ITEM 1: Free Fire -->
+            <div class="populer-card">
+                <img src="https://dl.dir.freefiremobile.com/common/web_event/official2.ff.garena.all/202210/79ff7ef17a35b49c407968e6fe0b5b9f.jpg" 
+                     alt="Free Fire" 
+                     class="populer-image">
+                <div class="populer-info">
+                    <div class="populer-name">Free Fire</div>
+                    <div class="populer-developer">Garena</div>
+                </div>
+                <a href="/payment/freefire.html" class="absolute inset-0 z-10"></a>
+            </div>
+
+            <!-- ITEM 2: Mobile Legends -->
+            <div class="populer-card">
+                <img src="https://preview.redd.it/layla-the-beacon-nexus-sea-is-now-legend-skin-get-ready-and-v0-mq4juaz5z3sf1.jpeg?width=1080&crop=smart&auto=webp&s=e135e835f27e41365dc1697faad86b052306eea1" 
+                     alt="Mobile Legends" 
+                     class="populer-image">
+                <div class="populer-info">
+                    <div class="populer-name">Mobile Legends</div>
+                    <div class="populer-developer">Moonton</div>
+                </div>
+                <a href="/payment/mobilelegneds.html" class="absolute inset-0 z-10"></a>
+            </div>
+
+            <!-- ITEM 3: PUBG -->
+            <div class="populer-card">
+                <img src="https://wstatic-prod-boc.krafton.com/common/events/20250109/QLsoMp9L.jpg" 
+                     alt="PUBG Mobile" 
+                     class="populer-image">
+                <div class="populer-info">
+                    <div class="populer-name">PUBG Mobile</div>
+                    <div class="populer-developer">Tencent Games</div>
+                </div>
+                <a href="/payment/pubg.html" class="absolute inset-0 z-10"></a>
+            </div>
+
+            <!-- ITEM 4: hONOR oF kINGS -->
+            <div class="populer-card">
+                <img src="https://club.jollymax.com/wp-content/uploads/2025/02/tmb-HOK.webp" 
+                     alt="Honor Of Kings" 
+                     class="populer-image">
+                <div class="populer-info">
+                    <div class="populer-name">Honor Of Kings</div>
+                    <div class="populer-developer">Tencent Games</div>
+                </div>
+                <a href="/payment/honorofkings.html" class="absolute inset-0 z-10"></a>
+            </div>
+
+            <!-- ITEM 5: Valorant -->
+            <div class="populer-card">
+                <img src="https://valorantstrike.com/wp-content/uploads/2020/07/Valorant-Wallpaper-Boys-Dark-Display.jpg" 
+                     alt="Valorant" 
+                     class="populer-image">
+                <div class="populer-info">
+                    <div class="populer-name">Valorant</div>
+                    <div class="populer-developer">Riot Games</div>
+                </div>
+                <a href="/payment/valorant.html" class="absolute inset-0 z-10"></a>
+            </div>
+
+            <!-- ITEM 6: Call Of Duty -->
+            <div class="populer-card">
+                <img src="https://assets-a1.kompasiana.com/items/album/2025/01/11/call-of-duty-mobile-season-1-2025-6782476f34777c016c65a0e3.jpg" 
+                     alt="Call Of Duty" 
+                     class="populer-image">
+                <div class="populer-info">
+                    <div class="populer-name">Call Of Duty</div>
+                    <div class="populer-developer">Activision</div>
+                </div>
+                <a href="/payment/callofduty.html" class="absolute inset-0 z-10"></a>
+            </div>
+
+            <!-- ITEM 7: Blood Strike -->
+            <div class="populer-card">
+                <img src="https://www.blood-strike.com/m/gw/20230721092756/data/share.jpg" 
+                     alt="Blood Strike" 
+                     class="populer-image">
+                <div class="populer-info">
+                    <div class="populer-name">blood strike</div>
+                    <div class="populer-developer">NetEase Games</div>
+                </div>
+                <a href="/payment/Blood-Strike.html" class="absolute inset-0 z-10"></a>
+            </div>
+
+            <!-- ITEM 8: Fc Mobile -->
+            <div class="populer-card">
+                <img src="https://media.contentapi.ea.com/content/dam/ea/fc/fc-24/common/news-fc-mobile/fc-mobile-feat-image.png.adapt.crop16x9.575p.png" 
+                     alt="Fc Mobile" 
+                     class="populer-image">
+                <div class="populer-info">
+                    <div class="populer-name">Fc Mobile </div>
+                    <div class="populer-developer">EA Sports</div>
+                </div>
+                <a href="/payment/FC-Mobile.html" class="absolute inset-0 z-10"></a>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<img src="img/Frame 6.png" alt="Divider" style="margin-left: 1%;">
+
+  <!-- SECTION KATEGORI MENU (dengan perubahan teks tombol) -->
+  <section class="w-full bg-[#000] py-8 md:py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- JUDUL SECTION -->
+      <div class="flex items-start mb-8">
+        <div class="relative">
+          <h2 class="text-lg md:text-xl text-[#39FF14] px-4 py-2 border-2 border-[#39FF14] bg-[#111] pixel-border">
+            KATEGORI PRODUK
+          </h2>
+        </div>
+      </div>
+
+      <!-- FILTER REGION - HAPUS TOMBOL SOSMED -->
+      <div class="flex flex-wrap gap-3 mb-8">
+        <button class="filter-btn px-4 py-2 border-2 border-[#39FF14] bg-[#0F380F] text-[#39FF14] text-xs hover:bg-[#39FF14] hover:text-black transition-colors pixel-border" data-filter="topup-games">
+          Top Up Games
+        </button>
+        <button class="filter-btn px-4 py-2 border-2 border-[#39FF14] bg-[#111] text-[#39FF14] text-xs hover:bg-[#39FF14] hover:text-black transition-colors pixel-border" data-filter="apps-premium">
+          Apps Premium
+        </button>
+      </div>
+
+      <!-- GRID GAME ICON YANG DIPERBAIKI - TANPA BORDER -->
+      <div id="gameGrid" class="game-icon-grid">
+        <!-- Game items akan dimuat di sini -->
+      </div>
+
+      <!-- TOMBOL TAMPILKAN LEBIH BANYAK/SEDIKIT -->
+      <div class="flex justify-center mt-8">
+        <button id="toggleMoreBtn" class="px-6 py-3 border-2 border-[#39FF14] bg-[#111] text-[#39FF14] text-sm hover:bg-[#39FF14] hover:text-black transition-colors pixel-border pulse-animation">
+          TAMPILKAN LEBIH BANYAK
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+<!-- TOMBOL SCROLL KE ATAS -->
+<div id="scrollToTop" class="scroll-to-top">
+  ↑
+</div>
+
+<!-- FOOTER SECTION -->
+<footer class="w-full bg-[#0F380F] border-t-4 border-[#39FF14] mt-12">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+    
+    <!-- WHY XYROSTORE SECTION -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+      <!-- HARGA TERJANGKAU -->
+      <div class="bg-[#111] border-2 border-[#39FF14] p-4 text-center pixel-border">
+        <div class="text-[#FFD700] text-2xl mb-2">
+          <i class="fas fa-tag"></i>
+        </div>
+        <h3 class="text-[#FFD700] text-sm mb-2">HARGA TERJANGKAU</h3>
+        <p class="text-[#39FF14] text-xs">Harga termurah dengan kualitas terbaik di kelasnya</p>
+      </div>
+      
+      <!-- PROSES OTOMATIS 24 JAM -->
+      <div class="bg-[#111] border-2 border-[#39FF14] p-4 text-center pixel-border">
+        <div class="text-[#FFD700] text-2xl mb-2">
+          <i class="fas fa-bolt"></i>
+        </div>
+        <h3 class="text-[#FFD700] text-sm mb-2">PROSES OTOMATIS 24 JAM</h3>
+        <p class="text-[#39FF14] text-xs">Layanan tersedia 24/7 dengan proses instan</p>
+      </div>
+      
+      <!-- SEMUA GAME TERSEDIA -->
+      <div class="bg-[#111] border-2 border-[#39FF14] p-4 text-center pixel-border">
+        <div class="text-[#FFD700] text-2xl mb-2">
+          <i class="fas fa-gamepad"></i>
+        </div>
+        <h3 class="text-[#FFD700] text-sm mb-2">SEMUA GAME TERSEDIA</h3>
+        <p class="text-[#39FF14] text-xs">Koleksi lengkap game populer dan terbaru</p>
+      </div>
+    </div>
+
+    <!-- MAIN FOOTER CONTENT -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+      
+      <!-- ABOUT XYROSTORE -->
+      <div class="lg:col-span-2">
+        <div class="flex items-center space-x-3 mb-4">
+          <img src="img/LogoStore.png" 
+               alt="XyroStore Logo" 
+               style="width:69.75px; height:40px;" 
+               class="object-contain drop-shadow-[0_0_6px_#39FF14]">
+          <span class="text-xl text-[#39FF14] tracking-widest">XYROSTORE</span>
+        </div>
+        <p class="text-[#39FF14] text-xs mb-4 leading-relaxed">
+          XyroStore adalah marketplace penyedia layanan top up game terbaik #1 Indonesia, 
+          dengan harga termurah dan proses super instant. Dapatkan lebih banyak promo dan 
+          potongan harga dengan cara bergabung menjadi member premium.
+        </p>
+        <div class="flex space-x-4">
+          <a href="#" class="text-[#39FF14] hover:text-[#FFD700] transition-colors">
+            <i class="fab fa-whatsapp"></i>
+          </a>
+          <a href="#" class="text-[#39FF14] hover:text-[#FFD700] transition-colors">
+            <i class="fas fa-envelope"></i>
+          </a>
+          <a href="#" class="text-[#39FF14] hover:text-[#FFD700] transition-colors">
+            <i class="fas fa-comments"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- GAME POPULER -->
+      <div>
+        <h3 class="text-[#FFD700] text-sm mb-4 border-b-2 border-[#39FF14] pb-2">GAME POPULER</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <a href="/payment/freefire.html" class="text-[#39FF14] text-xs hover:text-[#FFD700] transition-colors">Free Fire</a>
+          <a href="/payment/mobilelegneds.html" class="text-[#39FF14] text-xs hover:text-[#FFD700] transition-colors">Mobile Legends</a>
+          <a href="/payment/pubg.html" class="text-[#39FF14] text-xs hover:text-[#FFD700] transition-colors">PUBG Mobile</a>
+          <a href="/payment/genshin%20impact.html" class="text-[#39FF14] text-xs hover:text-[#FFD700] transition-colors">Genshin Impact</a>
+          <a href="/payment/valorant.html" class="text-[#39FF14] text-xs hover:text-[#FFD700] transition-colors">Valorant</a>
+          <a href="/payment/honorofkings.html" class="text-[#39FF14] text-xs hover:text-[#FFD700] transition-colors">Honor of Kings</a>
+          <a href="/payment/callofduty.html" class="text-[#39FF14] text-xs hover:text-[#FFD700] transition-colors">Call of Duty</a>
+          <a href="/topup/clash-of-clans" class="text-[#39FF14] text-xs hover:text-[#FFD700] transition-colors">Clash of Clans</a>
+        </div>
+      </div>
+
+      <!-- METODE PEMBAYARAN -->
+      <div>
+        <h3 class="text-[#FFD700] text-sm mb-4 border-b-2 border-[#39FF14] pb-2">METODE PEMBAYARAN</h3>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-[#111] border border-[#39FF14] p-2 flex items-center justify-center">
+            <span class="text-[#39FF14] text-xs font-bold">BCA</span>
+          </div>
+          <div class="bg-[#111] border border-[#39FF14] p-2 flex items-center justify-center">
+            <span class="text-[#39FF14] text-xs font-bold">BNI</span>
+          </div>
+          <div class="bg-[#111] border border-[#39FF14] p-2 flex items-center justify-center">
+            <span class="text-[#39FF14] text-xs font-bold">BRI</span>
+          </div>
+          <div class="bg-[#111] border border-[#39FF14] p-2 flex items-center justify-center">
+            <span class="text-[#39FF14] text-xs font-bold">MANDIRI</span>
+          </div>
+          <div class="bg-[#111] border border-[#39FF14] p-2 flex items-center justify-center">
+            <span class="text-[#39FF14] text-xs">OVO</span>
+          </div>
+          <div class="bg-[#111] border border-[#39FF14] p-2 flex items-center justify-center">
+            <span class="text-[#39FF14] text-xs">GOPAY</span>
+          </div>
+          <div class="bg-[#111] border border-[#39FF14] p-2 flex items-center justify-center">
+            <span class="text-[#39FF14] text-xs">DANA</span>
+          </div>
+          <div class="bg-[#111] border border-[#39FF14] p-2 flex items-center justify-center">
+            <span class="text-[#39FF14] text-xs">LINK AJA</span>
+          </div>
+          <div class="bg-[#111] border border-[#39FF14] p-2 flex items-center justify-center">
+            <span class="text-[#39FF14] text-xs">SHOPEE PAY</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM FOOTER -->
+    <div class="border-t-2 border-[#39FF14] pt-6">
+      <div class="flex flex-col md:flex-row justify-between items-center">
+        <p class="text-[#39FF14] text-xs text-center md:text-left mb-4 md:mb-0">
+          Copyright © 2024 <span class="text-[#FFD700]">XYROSTORE</span> - All Right Reserved
+        </p>
+
+      </div>
+    </div>
+
+  </div>
+</footer>
+
+<script>
+  // ===== LOADING SCREEN FUNCTIONALITY - SOLUSI BARU =====
+  const loadingScreen = document.getElementById('loading-screen');
+  const mainContent = document.getElementById('main-content');
+  const loadingBar = document.getElementById('loading-bar');
+  const loadingPercentage = document.getElementById('loading-percentage');
+  const pixelContainer = document.getElementById('pixel-container');
+
+  // Sistem yang SANGAT SEDERHANA:
+  // 1. Loading screen HANYA ditampilkan untuk kunjungan PERTAMA KALI
+  // 2. Untuk semua kasus lain (kembali dari payment, refresh, dll) - TIDAK ADA LOADING
+  
+  // Cek apakah ini kunjungan pertama kali
+  function isFirstVisit() {
+    const hasVisited = localStorage.getItem('xyrostore_has_visited');
+    
+    if (!hasVisited) {
+      // Tandai sudah pernah berkunjung
+      localStorage.setItem('xyrostore_has_visited', 'true');
+      return true; // Ini kunjungan pertama
+    }
+    
+    return false; // Bukan kunjungan pertama
+  }
+
+  // Fungsi untuk membuat pixel animation
+  function createPixelAnimation() {
+    const pixelCount = 50;
+    
+    for (let i = 0; i < pixelCount; i++) {
+      const pixel = document.createElement('div');
+      pixel.classList.add('pixel');
+      
+      // Random position
+      const left = Math.random() * 100;
+      const top = Math.random() * 100;
+      pixel.style.left = `${left}%`;
+      pixel.style.top = `${top}%`;
+      
+      // Random size
+      const size = Math.random() * 10 + 5;
+      pixel.style.width = `${size}px`;
+      pixel.style.height = `${size}px`;
+      
+      // Random opacity
+      const opacity = Math.random() * 0.5 + 0.3;
+      pixel.style.opacity = opacity;
+      
+      // Random animation
+      const duration = Math.random() * 5 + 3;
+      const delay = Math.random() * 2;
+      pixel.style.animation = `pixelMove ${duration}s linear ${delay}s infinite`;
+      
+      pixelContainer.appendChild(pixel);
+    }
+  }
+
+  // Fungsi untuk mensimulasikan loading
+  function simulateLoading() {
+    let progress = 0;
+    const interval = setInterval(() => {
+      progress += Math.random() * 10;
+      
+      if (progress >= 100) {
+        progress = 100;
+        clearInterval(interval);
+        
+        // Tunggu sebentar sebelum menampilkan konten utama
+        setTimeout(() => {
+          loadingScreen.style.opacity = '0';
+          setTimeout(() => {
+            loadingScreen.style.display = 'none';
+            // Konten utama sudah ditampilkan dari awal, tidak perlu melakukan apa-apa
+          }, 500);
+        }, 500);
+      }
+      
+      loadingBar.style.width = `${progress}%`;
+      loadingPercentage.textContent = `${Math.floor(progress)}%`;
+    }, 200);
+  }
+
+  // Inisialisasi loading screen - SANGAT SEDERHANA
+  document.addEventListener('DOMContentLoaded', function() {
+    // HANYA tampilkan loading screen untuk kunjungan PERTAMA KALI
+    const showLoading = isFirstVisit();
+    
+    if (showLoading) {
+      console.log("Kunjungan pertama - Menampilkan loading screen");
+      loadingScreen.classList.add('show');
+      createPixelAnimation();
+      simulateLoading();
+    } else {
+      console.log("Bukan kunjungan pertama - Skip loading screen");
+      // Tidak perlu melakukan apa-apa, konten utama sudah ditampilkan
+    }
+    
+    // Inisialisasi animasi scroll
+    initScrollAnimations();
+  });
+
+  // ===== ANIMASI SCROLL =====
+  function initScrollAnimations() {
+    // Scroll to top button
+    const scrollToTopBtn = document.getElementById('scrollToTop');
+    
+    // Tampilkan tombol saat scroll ke bawah
+    window.addEventListener('scroll', function() {
+      if (window.pageYOffset > 300) {
+        scrollToTopBtn.classList.add('show');
+      } else {
+        scrollToTopBtn.classList.remove('show');
+      }
+      
+      // Animasi fade-in untuk elemen saat scroll
+      const fadeElements = document.querySelectorAll('.fade-in');
+      fadeElements.forEach(element => {
+        const elementTop = element.getBoundingClientRect().top;
+        const elementVisible = 150;
+        
+        if (elementTop < window.innerHeight - elementVisible) {
+          element.classList.add('visible');
+        }
+      });
+    });
+    
+    // Scroll ke atas saat tombol diklik
+    scrollToTopBtn.addEventListener('click', function() {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+    });
+    
+    // Animasi untuk elemen yang sudah terlihat saat halaman dimuat
+    const fadeElements = document.querySelectorAll('.fade-in');
+    fadeElements.forEach(element => {
+      const elementTop = element.getBoundingClientRect().top;
+      const elementVisible = 150;
+      
+      if (elementTop < window.innerHeight - elementVisible) {
+        element.classList.add('visible');
+      }
+    });
+  }
+
+  // ===== MOBILE MENU FUNCTIONALITY =====
+  const menuBtn = document.getElementById("menu-btn");
+  const mobileMenu = document.getElementById("mobile-menu");
+  const closeMenuBtn = document.getElementById("close-menu-btn");
+  const mobileMenuOverlay = document.getElementById("mobile-menu-overlay");
+  const langBtn = document.getElementById("langBtn");
+  const mobileLangBtn = document.getElementById("mobile-lang-btn");
+  const popup = document.getElementById("popup");
+  const closePopup = document.getElementById("closePopup");
+
+  // Fungsi untuk membuka menu mobile
+  function openMobileMenu() {
+    mobileMenu.classList.add("open");
+    mobileMenuOverlay.style.display = "block";
+    document.body.style.overflow = "hidden"; // Mencegah scroll body
+  }
+
+  // Fungsi untuk menutup menu mobile
+  function closeMobileMenu() {
+    mobileMenu.classList.remove("open");
+    mobileMenuOverlay.style.display = "none";
+    document.body.style.overflow = ""; // Mengembalikan scroll body
+  }
+
+  // Event listener untuk tombol menu
+  menuBtn.addEventListener("click", openMobileMenu);
+  closeMenuBtn.addEventListener("click", closeMobileMenu);
+
+  // Event listener untuk overlay
+  mobileMenuOverlay.addEventListener("click", closeMobileMenu);
+
+  // Event listener untuk tombol bahasa di mobile
+  mobileLangBtn.addEventListener("click", () => {
+    popup.classList.remove("hidden");
+    closeMobileMenu(); // Tutup menu mobile saat membuka popup
+  });
+
+  // Event listener untuk tombol bahasa di desktop
+  langBtn.addEventListener("click", () => {
+    popup.classList.remove("hidden");
+  });
+
+  // Event listener untuk menutup popup
+  closePopup.addEventListener("click", () => {
+    popup.classList.add("hidden");
+  });
+
+  popup.addEventListener("click", (e) => {
+    if (e.target === popup) popup.classList.add("hidden");
+  });
+
+  // Event listener untuk tombol bahasa di dalam popup
+  document.querySelectorAll('.pixel-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      // Update tombol bahasa di navbar desktop
+      const img = this.querySelector('img');
+      const text = this.textContent.trim();
+      
+      if (img) {
+        langBtn.querySelector('img').src = img.src;
+        langBtn.querySelector('span').textContent = text;
+      }
+      
+      // Update tombol bahasa di menu mobile
+      if (mobileLangBtn && img) {
+        mobileLangBtn.querySelector('img').src = img.src;
+        mobileLangBtn.querySelector('span').textContent = text;
+      }
+      
+      popup.classList.add("hidden");
+    });
+  });
+
+  // ===== PROMO SLIDER FUNCTIONALITY - DIPERBAIKI UNTUK 5 SLIDE =====
+  const slider = document.getElementById("promoSlider");
+  const dots = document.querySelectorAll(".dot");
+  let index = 0;
+  const totalSlides = 5; // DITAMBAH MENJADI 5
+
+  function updateSlider() {
+    slider.style.transform = `translateX(-${index * 100}%)`;
+    dots.forEach((dot, i) => {
+      dot.classList.toggle("bg-[#39FF14]", i === index);
+      dot.classList.toggle("bg-[#39FF14]/40", i !== index);
+    });
+  }
+
+  document.getElementById("nextSlide").addEventListener("click", () => {
+    index = (index + 1) % totalSlides;
+    updateSlider();
+  });
+
+  document.getElementById("prevSlide").addEventListener("click", () => {
+    index = (index - 1 + totalSlides) % totalSlides;
+    updateSlider();
+  });
+
+  dots.forEach((dot, i) => {
+    dot.addEventListener("click", () => {
+      index = i;
+      updateSlider();
+    });
+  });
+
+  // Auto-slide setiap 5 detik
+  setInterval(() => {
+    index = (index + 1) % totalSlides;
+    updateSlider();
+  }, 5000);
+
+  // ===== SEARCH FUNCTIONALITY - DIPERBAIKI DENGAN HAPUS SOSMED =====
+  // Data produk lengkap dengan gambar yang valid - TANPA SOSMED
+  const allProducts = [
+    // Top Up Games - 24 game sesuai daftar
+    { name: 'Free Fire', provider: 'Garena', image: 'https://play-lh.googleusercontent.com/1wE91ae_1YIJtIjQ1YJz5RhAajxEpF1TfrXGg7tcrKl90MOnF7XdFj71pw_MSQbyhM5PYz-eRdeBFQBzSGrV=w240-h480-rw', category: 'topup-games', link: '/payment/freefire.html' },
+    { name: 'Genshin Impact', provider: 'Mihoyo', image: 'https://play-lh.googleusercontent.com/YQqyKaXX-63krqsfIzUEJWUWLINxcb5tbS6QVySdxbS7eZV7YB2dUjUvX27xA0TIGtfxQ5v-tQjwlT5tTB-O=w240-h480-rw', category: 'topup-games', link: '/payment/genshin%20impact.html' },
+    { name: 'PUBG Mobile', provider: 'Tencent', image: 'https://play-lh.googleusercontent.com/vkziTNqdZU0su1t-AdjiCyre0SSnHTQJmznppAfbGTtj98yzttsChqcvUOihEkXDsoNZ', category: 'topup-games', link: '/payment/pubg.html' },
+    { name: 'Mobile Legends', provider: 'Moonton', image: 'https://play-lh.googleusercontent.com/r54MhnxVyVOhlNQm5QDkwJqwTbiBDojbQ0ZhC1iGGkZo1Z0upUQuzF8rqVbw-Q91PL2ADXz0SzkK1mrO4xwqug', category: 'topup-games', link: '/payment/mobilelegneds.html' },
+    { name: 'Arena of Valor', provider: 'Garena', image: 'https://play-lh.googleusercontent.com/GO1kC1uSIJkHSziwdOmV6c_ZQ-Bkp-FS_t8ayoXXcCidxzjXfvM6JSqRLY6OwM5Sxig', category: 'topup-games', link: '/payment/aov.html' },
+    { name: 'Call of Duty', provider: 'Activision', image: 'https://play-lh.googleusercontent.com/uPRFWFbiASqohiTMTKrD5gErGrKxq_1DgH0npRQcvUEDDLMLTECh3xXl0STPBZZseA=w240-h480-rw', category: 'topup-games', link: '/payment/callofduty.html' },
+    { name: 'Super SUS', provider: 'PI Productions Pte. Ltd.', image: 'https://play-lh.googleusercontent.com/_Y564Top27K7DCHIQGR4cRCjPb3hBl1IyP0czy-k6ab3_CQb6GTOi2aPifRllNF_jfM', category: 'topup-games', link: '/payment/supersus.html' },
+    { name: 'Point Blank', provider: 'Zepetto', image: 'https://play-lh.googleusercontent.com/IGOlY-TMU0cGW_I8EFKBkLACxPLu1TQqbqaqx7NUsGMyjNWIO1NdhwdBrq-71pUAHw', category: 'topup-games', link: '/payment/pointblank.html' },
+    { name: 'Life After', provider: 'NetEase Games', image: 'https://play-lh.googleusercontent.com/ioxcHbqwvSBUNFYXqZtjZnFnZIItRiBSuWwYYPr9D_VR1qGNJ_TCJZHl1K9rpB6LZpWgalhc1UFyynLfbR5ihg=w240-h480-rw', category: 'topup-games', link: '/payment/lifeafter.html' },
+    { name: 'Valorant', provider: 'Riot Games', image: 'https://i.pinimg.com/736x/67/c0/7e/67c07ead929b049e453bedda45980b79.jpg', category: 'topup-games', link: '/payment/valorant.html' },
+    { name: 'Blood Strike', provider: 'NetEase Games', image: 'https://play-lh.googleusercontent.com/ZkCEMtWoM-WJPw9YwsXTZlZqAueouZaPa-hJwxEiRE3_Xar4_VmKy8K3qTymLsjVW5MTbn3WIvREVuj1IFZ99tA=w240-h480-rw', category: 'topup-games', link: '/payment/Blood-Strike.html' },
+    { name: 'FC Mobile', provider: 'EA Sports', image: 'https://play-lh.googleusercontent.com/yQHb1bk88ENXLZ2_ZO-st7cuG78pva5yRAge2CjhBPoBoEng1ouxyx30vK4s4Z7553Kohd9pPVm1GC2Phs8slA', category: 'topup-games', link: '/payment/FC-Mobile.html' },
+    { name: 'Arena Breakout', provider: 'MoreFun Studios', image: 'https://play-lh.googleusercontent.com/vL-xYJhmXTiaQewThy9DMHkk_zdtSHqKcRDp8iYip6C-OB764enYRA1CrmHSRoW1rsAEkyJT5a8By3ADMbd5', category: 'topup-games', link: '/payment/areabreakout.html' },
+    { name: 'Honor of Kings', provider: 'TiMi Studio', image: 'https://play-lh.googleusercontent.com/JzcfRXNLE--3KDOPziAKzhAHEruqsV1XwN7tz-928zs-wUWN3tx62WAygmv5_eI-I-Kf', category: 'topup-games', link: '/payment/honorofkings.html' },
+    { name: 'Magic Chess', provider: 'Moonton', image: 'https://play-lh.googleusercontent.com/0YFChom7BdMkIgshcKHweiP7LriiGg7j7CS5mS4JWCSZkmFD5hRZnOsEGf93u5TgpDccD6NmM7SgBgV7txXWNw=w240-h480-rw', category: 'topup-games', link: '/payment/magicchessgogo.html' },
+    { name: 'AFK Journey', provider: 'Lilith Games', image: 'https://play-lh.googleusercontent.com/Gtr6sMekjBdbMakdPtl7kr2fZKxtOs0Jm-pu4t1PioThmnG9azrAH4157CNM_xa5hnY', category: 'topup-games', link: '/payment/afkjourney.html' },
+    { name: 'Zenless Zone Zero', provider: 'Mihoyo', image: 'https://play-lh.googleusercontent.com/8jEmEvTsNIRW1vLlrDXXCcDlKkQrNb8NzccOXrln4G_DOUZpcBPbN9ssjuwBWz7_yZQ', category: 'topup-games', link: 'payment/zenlesszonezero.html' },
+    { name: 'Honkai Impact', provider: 'Mihoyo', image: 'https://play-lh.googleusercontent.com/prnhqavcLgfVo9AJoCt0vBDwfiMXXFtwwjJYGuKiyWm1R2sqz2judwhnb2cl8XVvVGU', category: 'topup-games', link: '/payment/honkaiimpact.html' },
+    { name: 'Goddess Victory Nikke', provider: 'Shift Up', image: 'https://play-lh.googleusercontent.com/mR5NzJva7i3xcUZVlk-JlcMIUy04Zx8vUhM5sn94cpX1CA91XjXIrUnxhQGNxNcquEA=w240-h480-rw', category: 'topup-games', link: '/payment/Nikke.html' },
+    { name: 'Ace Racer', provider: 'NetEase Games', image: 'https://play-lh.googleusercontent.com/tmTk1vNc6Nkl8wctgd_oXcp1Dl_xTYL4f1ECntGCmMNSQCfGUtvhSoNHCF9N9ATi8T4g=w240-h480-rw', category: 'topup-games', link: '/payment/aceracer.html' },
+    { name: 'Delta Force', provider: 'Level Infinite', image: 'https://play-lh.googleusercontent.com/oLgL7u-F5_q_gdqiPgtQbEZZk-0Mmn6fGP15VbwHiNO3lIcpsc_RzDYhUG8XynBxltU', category: 'topup-games', link: '/payment/deltaforce.html' },
+    { name: 'Zepeto', provider: 'Naver Z', image: 'https://play-lh.googleusercontent.com/EwN12x-sr1KVCpHYyG4kFE2NMH5ZdXStj5e5eHAFfyxNTcXRoUs4DxyJyvkBeeqY76k', category: 'topup-games', link: '/payment/zepeto.html' },
+    { name: 'Pixel Gun', provider: 'Pixel Gun 3D', image: 'https://play-lh.googleusercontent.com/PENcy8xrS7JJzOvqOj6n9vt9gfzctEYOW9mjmTKjw-h3UttaDobPa4lIl4wEywR5spBqnRi7OrRkDrEPVby1eg', category: 'topup-games', link: '/payment/pixelgun.html' },
+    { name: 'Tom n Jerry Chase', provider: 'NetEase Games', image: 'https://play-lh.googleusercontent.com/Oq7vcfpGDuz_XaztGSM3a-kwFe59RL88N4xvao1Rr7tjEZyhNA_hHZOYQT9FjgFteA', category: 'topup-games', link: '/payment/TomandJerryChase.html' },
+    { name: 'Metal Slug Awake', provider: 'SNK', image: 'https://play-lh.googleusercontent.com/1LYLv2tKwmUoIgzMiT6WgtLGSoa13tSvYcqA6xbMPp_ivw-ygzvo-6JN_GsoOPsqodZP', category: 'topup-games', link: '/payment/metalslug.html' },
+
+    // Apps Premium
+    { name: 'YouTube Premium', provider: 'Google', image: 'https://play-lh.googleusercontent.com/lMoItBgdPPVDJsNOVtP26EKHePkwBg-PkuY9NOrc-fumRtTFP4XhpUNk_22syN4Datc', category: 'apps-premium', link: '../appspremium/youtube.html' },
+    { name: 'Alight Motion', provider: 'Alight Creative', image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSflZ2FOQdcwjAEJowZvXfi5dCnEB2Qff1OPA&s', category: 'apps-premium', link: '../appspremium/alightmotion.html' },
+    { name: 'Bstation', provider: 'Bilibili', image: 'https://play-lh.googleusercontent.com/G9s84Cm1TDnKDX2P8nipS_s60cuCnYtjBRRLespF8nivjXmbV9tF1fY37clZhXMLaA', category: 'apps-premium', link: '../appspremium/bstation.html' },
+    { name: 'Canva Pro', provider: 'Canva', image: 'https://play-lh.googleusercontent.com/3aWGqSf3T_p3F6wc8FFvcZcnjWlxpZdNaqFVEvPwQ1gTOPkVoZwq6cYvfK9eCkwCXbRY=w240-h480-rw', category: 'apps-premium', link: '../appspremium/canva.html' },
+    { name: 'Capcut', provider: 'ByteDance', image: 'https://upload.wikimedia.org/wikipedia/id/3/36/CapCut_logo.png', category: 'apps-premium', link: '../appspremium/capcut.html' },
+    { name: 'ChatGPT', provider: 'OpenAI', image: 'https://play-lh.googleusercontent.com/lmG9HlI0awHie0cyBieWXeNjpyXvHPwDBb8MNOVIyp0P8VEh95AiBHtUZSDVR3HLe3A', category: 'apps-premium', link: '../appspremium/chatgpt.html' },
+    { name: 'Disney+ Hotstar', provider: 'Disney', image: 'https://play-lh.googleusercontent.com/0sTIP91dzyujX1_CwkD1XOHUKOX2cMUOk1W8uv0iTiwuN4pjcQxPYLH-mdptMnAhYRBLJhoX_SLfHtVUcmZ9UA=w240-h480-rw', category: 'apps-premium', link: '../appspremium/disney.html' },
+    { name: 'Duolingo', provider: 'Duolingo', image: 'https://play-lh.googleusercontent.com/tw_coGKgk1K_zO-Ypf9zBKV1s-KT3dYN1MIUxIqtnbfmON5x_YmuoAr31gE4oSfJHNtA-aStTd-qe9R8S6NVyA=w240-h480-rw', category: 'apps-premium', link: '../appspremium/duolinggo.html' },
+    { name: 'Get Contact', provider: 'Get Contact', image: 'https://play-lh.googleusercontent.com/HFxPZSWLMQDwl57wPs_iB7G0kia5Oi2zugYpd_SHGRuygChUd-zp9PqkD2_nNtVKzwY', category: 'apps-premium', link: '../appspremium/getcontact.html' },
+    { name: 'Netflix', provider: 'Netflix', image: 'https://play-lh.googleusercontent.com/TBRwjS_qfJCSj1m7zZB93FnpJM5fSpMA_wUlFDLxWAb45T9RmwBvQd5cWR5viJJOhkI', category: 'apps-premium', link: '../appspremium/netflix.html' },
+    { name: 'Spotify', provider: 'Spotify', image: 'https://play-lh.googleusercontent.com/7ghCqs4kKYrQpTECddnejlSeAXgpdiiKlIghuDR869MpF5msXdPsd3gqjC6lstD_NfJkmP0LAUJTty7UACcrLw', category: 'apps-premium', link: '../appspremium/spotify.html' },
+    { name: 'Vidio', provider: 'Emtek', image: 'https://play-lh.googleusercontent.com/SfWzLXzi9uSRLuy_tnmOrf3h7GFB_zQUcFU6S18l3UzyW1WoF9WqVa-tibyK8_AfXgvPLYMzbUQsRqaYBqCyVQ=w240-h480-rw', category: 'apps-premium', link: '../appspremium/vidio.html' },
+    { name: 'VIU Premium', provider: 'VIU', image: 'https://play-lh.googleusercontent.com/Hdoa9iv9p80qm0KsXFURhKyFM5vCLo9Ai-_t6fhzeW3u49-0qZ0UUuM55rnqDBycbOcs=w240-h480-rw', category: 'apps-premium', link: '../appspremium/viu.html' },
+    { name: 'Drama Box', provider: 'Drama Box', image: 'https://p16-images-comn-sg.tokopedia-static.net/tos-alisg-i-zr7vqa5nfb-sg/img/elTgOa/2025/3/24/c1fde1af-6e35-4dbd-8aaf-8193db90ef27.png~tplv-zr7vqa5nfb-image.image?ect=4g', category: 'apps-premium', link: '../appspremium/drambox.html' }
+  ];
+
+  // Fungsi untuk membuat item hasil pencarian
+  function createSearchResultItem(product) {
+    return `
+      <a href="${product.link}" class="flex items-center space-x-3 p-2 bg-[#222] border border-[#39FF14] hover:bg-[#0F380F] cursor-pointer transition-colors">
+        <div class="w-8 h-8 bg-[#333] border border-[#39FF14] flex items-center justify-center overflow-hidden flex-shrink-0">
+          ${product.image ? 
+            `<img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover">` : 
+            `<span class="text-[#39FF14] text-[8px]">${product.name.substring(0, 2).toUpperCase()}</span>`
+          }
+        </div>
+        <div class="flex-1 min-w-0">
+          <h4 class="text-[#FFD700] text-xs truncate">${product.name}</h4>
+          <p class="text-[#39FF14] text-[10px] truncate">${product.provider}</p>
+        </div>
+        <span class="text-[#39FF14] text-[8px] px-2 py-1 bg-[#333] border border-[#39FF14]">
+          ${product.category === 'topup-games' ? 'GAME' : 'APP'}
+        </span>
+      </a>
+    `;
+  }
+
+  // Fungsi untuk mencari produk dengan pencarian lebih lengkap
+  function searchProducts(query, searchType) {
+    const searchTerm = query.toLowerCase().trim();
+    
+    if (searchTerm === '') {
+      hideSearchResults(searchType);
+      return;
+    }
+
+    const results = allProducts.filter(product => {
+      // Cari di nama
+      const nameMatch = product.name.toLowerCase().includes(searchTerm);
+      
+      // Cari di provider
+      const providerMatch = product.provider.toLowerCase().includes(searchTerm);
+      
+      // Cari di kategori
+      const categoryMatch = product.category.toLowerCase().includes(searchTerm);
+      
+      // Cari dengan kata kunci khusus
+      const keywords = searchTerm.split(' ');
+      const keywordMatch = keywords.some(keyword => 
+        product.name.toLowerCase().includes(keyword) ||
+        product.provider.toLowerCase().includes(keyword) ||
+        product.category.toLowerCase().includes(keyword)
+      );
+      
+      return nameMatch || providerMatch || categoryMatch || keywordMatch;
+    });
+
+    displaySearchResults(results, searchTerm, searchType);
+  }
+
+  // Fungsi untuk menampilkan hasil pencarian
+  function displaySearchResults(results, searchTerm, searchType) {
+    const resultsContainer = document.getElementById(`${searchType}SearchResults`);
+    const resultsList = document.getElementById(`${searchType}SearchResultsList`); 
+    const noResults = document.getElementById(`${searchType}NoResults`);
+    const resultCount = document.getElementById(`${searchType}ResultCount`);
+
+    // Reset list
+    resultsList.innerHTML = '';
+
+    if (results.length === 0) {
+      resultsContainer.classList.add('hidden');
+      resultsContainer.classList.remove('show');
+      noResults.classList.remove('hidden');
+      resultCount.textContent = '0 hasil';
+      return;
+    }
+
+    // Tampilkan jumlah hasil
+    resultCount.textContent = `${results.length} hasil`;
+    
+    // Tampilkan hasil (maksimal 10)
+    const resultsToShow = results.slice(0, 10);
+    
+    resultsToShow.forEach(product => {
+      resultsList.innerHTML += createSearchResultItem(product);
+    });
+
+    resultsContainer.classList.remove('hidden');
+    if (searchType === 'mobile') {
+      resultsContainer.classList.add('show');
+    }
+    noResults.classList.add('hidden');
+  }
+
+  // Fungsi untuk menyembunyikan hasil pencarian
+  function hideSearchResults(searchType) {
+    const resultsContainer = document.getElementById(`${searchType}SearchResults`);
+    const noResults = document.getElementById(`${searchType}NoResults`);
+    
+    resultsContainer.classList.add('hidden');
+    if (searchType === 'mobile') {
+      resultsContainer.classList.remove('show');
+    }
+    noResults.classList.add('hidden');
+  }
+
+  // Event listeners untuk search desktop
+  const navbarSearchInput = document.getElementById('navbarSearchInput');
+  if (navbarSearchInput) {
+    navbarSearchInput.addEventListener('input', function(e) {
+      searchProducts(e.target.value, 'navbar');
+    });
+
+    // Sembunyikan hasil saat klik di luar
+    document.addEventListener('click', function(e) {
+      const navbarSearchContainer = document.querySelector('.hidden.md\\:flex.flex-1.mx-6.relative');
+      if (navbarSearchContainer && !navbarSearchContainer.contains(e.target)) {
+        hideSearchResults('navbar');
+      }
+    });
+  }
+
+  // Event listeners untuk search mobile - DIPERBAIKI
+  const mobileSearchInput = document.getElementById('mobileSearchInput');
+  if (mobileSearchInput) {
+    mobileSearchInput.addEventListener('input', function(e) {
+      searchProducts(e.target.value, 'mobile');
+    });
+
+    mobileSearchInput.addEventListener('focus', function() {
+      const results = document.getElementById('mobileSearchResults');
+      if (mobileSearchInput.value.trim() !== '') {
+        results.classList.add('show');
+      }
+    });
+
+    // Sembunyikan hasil saat klik di luar - DIPERBAIKI
+    document.addEventListener('click', function(e) {
+      const mobileSearchContainer = document.querySelector('.mobile-search-results-container');
+      if (mobileSearchContainer && !mobileSearchContainer.contains(e.target)) {
+        hideSearchResults('mobile');
+      }
+    });
+  }
+
+  // ===== CATEGORY & TOGGLE MORE FUNCTIONALITY =====
+  const gameData = {
+    'topup-games': [
+      { name: 'Free Fire', provider: 'Garena', image: 'https://play-lh.googleusercontent.com/1wE91ae_1YIJtIjQ1YJz5RhAajxEpF1TfrXGg7tcrKl90MOnF7XdFj71pw_MSQbyhM5PYz-eRdeBFQBzSGrV=w240-h480-rw', link: '/payment/freefire.html' },
+      { name: 'Genshin Impact', provider: 'Mihoyo', image: 'https://play-lh.googleusercontent.com/YQqyKaXX-63krqsfIzUEJWUWLINxcb5tbS6QVySdxbS7eZV7YB2dUjUvX27xA0TIGtfxQ5v-tQjwlT5tTB-O=w240-h480-rw', link: '/payment/genshin%20impact.html' },
+      { name: 'PUBG Mobile', provider: 'Tencent', image: 'https://play-lh.googleusercontent.com/vkziTNqdZU0su1t-AdjiCyre0SSnHTQJmznppAfbGTtj98yzttsChqcvUOihEkXDsoNZ', link: '/payment/pubg.html' },
+      { name: 'Mobile Legends', provider: 'Moonton', image: 'https://play-lh.googleusercontent.com/r54MhnxVyVOhlNQm5QDkwJqwTbiBDojbQ0ZhC1iGGkZo1Z0upUQuzF8rqVbw-Q91PL2ADXz0SzkK1mrO4xwqug', link: '/payment/mobilelegneds.html' },
+      { name: 'Arena of Valor', provider: 'Garena', image: 'https://play-lh.googleusercontent.com/GO1kC1uSIJkHSziwdOmV6c_ZQ-Bkp-FS_t8ayoXXcCidxzjXfvM6JSqRLY6OwM5Sxig', link: '/payment/aov.html' },
+      { name: 'Call of Duty', provider: 'Activision', image: 'https://play-lh.googleusercontent.com/uPRFWFbiASqohiTMTKrD5gErGrKxq_1DgH0npRQcvUEDDLMLTECh3xXl0STPBZZseA=w240-h480-rw', link: '/payment/callofduty.html' },
+      { name: 'Super SUS', provider: 'PI Productions Pte. Ltd.', image: 'https://play-lh.googleusercontent.com/_Y564Top27K7DCHIQGR4cRCjPb3hBl1IyP0czy-k6ab3_CQb6GTOi2aPifRllNF_jfM', link: '/payment/supersus.html' },
+      { name: 'Point Blank', provider: 'Zepetto', image: 'https://play-lh.googleusercontent.com/IGOlY-TMU0cGW_I8EFKBkLACxPLu1TQqbqaqx7NUsGMyjNWIO1NdhwdBrq-71pUAHw', link: '/payment/pointblank.html' },
+      { name: 'Life After', provider: 'NetEase Games', image: 'https://play-lh.googleusercontent.com/ioxcHbqwvSBUNFYXqZtjZnFnZIItRiBSuWwYYPr9D_VR1qGNJ_TCJZHl1K9rpB6LZpWgalhc1UFyynLfbR5ihg=w240-h480-rw', link: '/payment/lifeafter.html' },
+      { name: 'Valorant', provider: 'Riot Games', image: 'https://i.pinimg.com/736x/67/c0/7e/67c07ead929b049e453bedda45980b79.jpg', link: '/payment/valorant.html' },
+      { name: 'Blood Strike', provider: 'NetEase Games', image: 'https://play-lh.googleusercontent.com/ZkCEMtWoM-WJPw9YwsXTZlZqAueouZaPa-hJwxEiRE3_Xar4_VmKy8K3qTymLsjVW5MTbn3WIvREVuj1IFZ99tA=w240-h480-rw', link: '/payment/Blood-Strike.html' },
+      { name: 'FC Mobile', provider: 'EA Sports', image: 'https://play-lh.googleusercontent.com/yQHb1bk88ENXLZ2_ZO-st7cuG78pva5yRAge2CjhBPoBoEng1ouxyx30vK4s4Z7553Kohd9pPVm1GC2Phs8slA', link: '/payment/FC-Mobile.html' }
+    ],
+    'apps-premium': [
+      { name: 'YouTube Premium', provider: 'Google', image: 'https://play-lh.googleusercontent.com/lMoItBgdPPVDJsNOVtP26EKHePkwBg-PkuY9NOrc-fumRtTFP4XhpUNk_22syN4Datc', link: '../appspremium/youtube.html' },
+      { name: 'Alight Motion', provider: 'Alight Creative', image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSflZ2FOQdcwjAEJowZvXfi5dCnEB2Qff1OPA&s', link: '../appspremium/alightmotion.html' },
+      { name: 'Bstation', provider: 'Bilibili', image: 'https://play-lh.googleusercontent.com/G9s84Cm1TDnKDX2P8nipS_s60cuCnYtjBRRLespF8nivjXmbV9tF1fY37clZhXMLaA', link: '../appspremium/bstation.html' },
+      { name: 'Canva Pro', provider: 'Canva', image: 'https://play-lh.googleusercontent.com/3aWGqSf3T_p3F6wc8FFvcZcnjWlxpZdNaqFVEvPwQ1gTOPkVoZwq6cYvfK9eCkwCXbRY=w240-h480-rw', link: '../appspremium/canva.html' },
+      { name: 'Capcut', provider: 'ByteDance', image: 'https://upload.wikimedia.org/wikipedia/id/3/36/CapCut_logo.png', link: '../appspremium/capcut.html' },
+      { name: 'ChatGPT', provider: 'OpenAI', image: 'https://play-lh.googleusercontent.com/lmG9HlI0awHie0cyBieWXeNjpyXvHPwDBb8MNOVIyp0P8VEh95AiBHtUZSDVR3HLe3A', link: '../appspremium/chatgpt.html' },
+      { name: 'Disney+ Hotstar', provider: 'Disney', image: 'https://play-lh.googleusercontent.com/0sTIP91dzyujX1_CwkD1XOHUKOX2cMUOk1W8uv0iTiwuN4pjcQxPYLH-mdptMnAhYRBLJhoX_SLfHtVUcmZ9UA', link: '../appspremium/disney.html' },
+      { name: 'Duolingo', provider: 'Duolingo', image: 'https://play-lh.googleusercontent.com/tw_coGKgk1K_zO-Ypf9zBKV1s-KT3dYN1MIUxIqtnbfmON5x_YmuoAr31gE4oSfJHNtA-aStTd-qe9R8S6NVyA=w240-h480-rw', link: '../appspremium/duolinggo.html' },
+      { name: 'Get Contact', provider: 'Get Contact', image: 'https://play-lh.googleusercontent.com/HFxPZSWLMQDwl57wPs_iB7G0kia5Oi2zugYpd_SHGRuygChUd-zp9PqkD2_nNtVKzwY', link: '../appspremium/getcontact.html' },
+      { name: 'Netflix', provider: 'Netflix', image: 'https://play-lh.googleusercontent.com/TBRwjS_qfJCSj1m7zZB93FnpJM5fSpMA_wUlFDLxWAb45T9RmwBvQd5cWR5viJJOhkI', link: '../appspremium/netflix.html' },
+      { name: 'Spotify', provider: 'Spotify', image: 'https://play-lh.googleusercontent.com/7ghCqs4kKYrQpTECddnejlSeAXgpdiiKlIghuDR869MpF5msXdPsd3gqjC6lstD_NfJkmP0LAUJTty7UACcrLw', link: '../appspremium/spotify.html' },
+      { name: 'Vidio', provider: 'Emtek', image: 'https://play-lh.googleusercontent.com/SfWzLXzi9uSRLuy_tnmOrf3h7GFB_zQUcFU6S18l3UzyW1WoF9WqVa-tibyK8_AfXgvPLYMzbUQsRqaYBqCyVQ=w240-h480-rw', link: '../appspremium/vidio.html' }
+    ]
+  };
+
+  // Data tambahan untuk toggle more
+  const additionalGames = {
+    'topup-games': [
+      { name: 'Arena Breakout', provider: 'MoreFun Studios', image: 'https://play-lh.googleusercontent.com/vL-xYJhmXTiaQewThy9DMHkk_zdtSHqKcRDp8iYip6C-OB764enYRA1CrmHSRoW1rsAEkyJT5a8By3ADMbd5', link: '/payment/areabreakout.html' },
+      { name: 'Honor of Kings', provider: 'TiMi Studio', image: 'https://play-lh.googleusercontent.com/JzcfRXNLE--3KDOPziAKzhAHEruqsV1XwN7tz-928zs-wUWN3tx62WAygmv5_eI-I-Kf', link: '/payment/honorofkings.html' },
+      { name: 'Magic Chess', provider: 'Moonton', image: 'https://play-lh.googleusercontent.com/0YFChom7BdMkIgshcKHweiP7LriiGg7j7CS5mS4JWCSZkmFD5hRZnOsEGf93u5TgpDccD6NmM7SgBgV7txXWNw=w240-h480-rw', link: '/payment/magicchessgogo.html' },
+      { name: 'AFK Journey', provider: 'Lilith Games', image: 'https://play-lh.googleusercontent.com/Gtr6sMekjBdbMakdPtl7kr2fZKxtOs0Jm-pu4t1PioThmnG9azrAH4157CNM_xa5hnY', link: '/payment/afkjourney.html' },
+      { name: 'Zenless Zone Zero', provider: 'Mihoyo', image: 'https://play-lh.googleusercontent.com/8jEmEvTsNIRW1vLlrDXXCcDlKkQrNb8NzccOXrln4G_DOUZpcBPbN9ssjuwBWz7_yZQ', link: 'payment/zenlesszonezero.html' },
+      { name: 'Honkai Impact', provider: 'Mihoyo', image: 'https://play-lh.googleusercontent.com/prnhqavcLgfVo9AJoCt0vBDwfiMXXFtwwjJYGuKiyWm1R2sqz2judwhnb2cl8XVvVGU', link: '/payment/honkaiimpact.html' },
+      { name: 'Goddess Victory Nikke', provider: 'Shift Up', image: 'https://play-lh.googleusercontent.com/mR5NzJva7i3xcUZVlk-JlcMIUy04Zx8vUhM5sn94cpX1CA91XjXIrUnxhQGNxNcquEA=w240-h480-rw', link: '/payment/Nikke.html' },
+      { name: 'Ace Racer', provider: 'NetEase Games', image: 'https://play-lh.googleusercontent.com/tmTk1vNc6Nkl8wctgd_oXcp1Dl_xTYL4f1ECntGCmMNSQCfGUtvhSoNHCF9N9ATi8T4g=w240-h480-rw', link: '/payment/aceracer.html' },
+      { name: 'Delta Force', provider: 'Level Infinite', image: 'https://play-lh.googleusercontent.com/oLgL7u-F5_q_gdqiPgtQbEZZk-0Mmn6fGP15VbwHiNO3lIcpsc_RzDYhUG8XynBxltU', link: '/payment/deltaforce.html' },
+      { name: 'Zepeto', provider: 'Naver Z', image: 'https://play-lh.googleusercontent.com/EwN12x-sr1KVCpHYyG4kFE2NMH5ZdXStj5e5eHAFfyxNTcXRoUs4DxyJyvkBeeqY76k', link: '/payment/zepeto.html' },
+      { name: 'Pixel Gun', provider: 'Pixel Gun 3D', image: 'https://play-lh.googleusercontent.com/PENcy8xrS7JJzOvqOj6n9vt9gfzctEYOW9mjmTKjw-h3UttaDobPa4lIl4wEywR5spBqnRi7OrRkDrEPVby1eg', link: '/payment/pixelgun.html' },
+      { name: 'Tom n Jerry Chase', provider: 'NetEase Games', image: 'https://play-lh.googleusercontent.com/Oq7vcfpGDuz_XaztGSM3a-kwFe59RL88N4xvao1Rr7tjEZyhNA_hHZOYQT9FjgFteA', link: '/payment/TomandJerryChase.html' },
+      { name: 'Metal Slug Awake', provider: 'SNK', image: 'https://play-lh.googleusercontent.com/1LYLv2tKwmUoIgzMiT6WgtLGSoa13tSvYcqA6xbMPp_ivw-ygzvo-6JN_GsoOPsqodZP', link: '/payment/metalslug.html' }
+    ],
+    'apps-premium': [
+      { name: 'VIU Premium', provider: 'VIU', image: 'https://play-lh.googleusercontent.com/Hdoa9iv9p80qm0KsXFURhKyFM5vCLo9Ai-_t6fhzeW3u49-0qZ0UUuM55rnqDBycbOcs=w240-h480-rw', link: '../appspremium/viu.html' },
+      { name: 'Drama Box', provider: 'Drama Box', image: 'https://p16-images-comn-sg.tokopedia-static.net/tos-alisg-i-zr7vqa5nfb-sg/img/elTgOa/2025/3/24/c1fde1af-6e35-4dbd-8aaf-8193db90ef27.png~tplv-zr7vqa5nfb-image.image?ect=4g', link: '../appspremium/drambox.html' }
+    ]
+  };
+
+  let currentCategory = 'topup-games';
+  let isShowingMore = false;
+  const initialItemsPerPage = 12;
+
+  // Fungsi untuk membuat item game icon
+  function createGameIconItem(game) {
+    return `
+      <div class="game-icon-item fade-in">
+        <a href="${game.link}" class="game-link"></a>
+        <img src="${game.image}" alt="${game.name}" class="game-icon">
+        <div class="game-info">
+          <div class="game-name">${game.name}</div>
+          <div class="game-developer">${game.provider}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  // Fungsi untuk memuat game berdasarkan kategori dan status show more
+  function loadGames() {
+    const gameGrid = document.getElementById('gameGrid');
+    const toggleMoreBtn = document.getElementById('toggleMoreBtn');
+    
+    // Gabungkan game utama dan tambahan
+    const allGames = [...gameData[currentCategory], ...additionalGames[currentCategory]];
+    
+    // Reset grid
+    gameGrid.innerHTML = '';
+    
+    // Tentukan jumlah item yang akan ditampilkan
+    const itemsToShow = isShowingMore ? allGames.length : Math.min(initialItemsPerPage, allGames.length);
+    const gamesToShow = allGames.slice(0, itemsToShow);
+    
+    // Tampilkan item
+    gamesToShow.forEach(game => {
+      gameGrid.innerHTML += createGameIconItem(game);
+    });
+    
+    // Update teks tombol
+    if (allGames.length <= initialItemsPerPage) {
+      // Jika total game kurang dari atau sama dengan initialItemsPerPage, sembunyikan tombol
+      toggleMoreBtn.style.display = 'none';
+    } else {
+      toggleMoreBtn.style.display = 'flex';
+      toggleMoreBtn.textContent = isShowingMore ? 'TAMPILKAN LEBIH SEDIKIT' : 'TAMPILKAN LEBIH BANYAK';
+      
+      // Hentikan animasi pulse jika sudah menampilkan semua item
+      if (isShowingMore) {
+        toggleMoreBtn.classList.remove('pulse-animation');
+      } else {
+        toggleMoreBtn.classList.add('pulse-animation');
+      }
+    }
+    
+    // Trigger animasi fade-in untuk elemen baru
+    setTimeout(() => {
+      const fadeElements = document.querySelectorAll('.fade-in');
+      fadeElements.forEach(element => {
+        const elementTop = element.getBoundingClientRect().top;
+        const elementVisible = 150;
+        
+        if (elementTop < window.innerHeight - elementVisible) {
+          element.classList.add('visible');
+        }
+      });
+    }, 100);
+  }
+
+  // Fungsi untuk toggle show more/less
+  function toggleMoreGames() {
+    isShowingMore = !isShowingMore;
+    loadGames();
+    
+    // Scroll ke bagian game grid jika menampilkan lebih banyak
+    if (isShowingMore) {
+      const gameGridSection = document.querySelector('#gameGrid').closest('section');
+      gameGridSection.scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+
+  // Event listeners untuk filter kategori
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      // Update active filter
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.remove('bg-[#0F380F]');
+        b.classList.add('bg-[#111]');
+      });
+      this.classList.remove('bg-[#111]');
+      this.classList.add('bg-[#0F380F]');
+      
+      // Update current category dan reset show more
+      currentCategory = this.dataset.filter;
+      isShowingMore = false;
+      loadGames();
+    });
+  });
+
+  document.getElementById('toggleMoreBtn').addEventListener('click', toggleMoreGames);
+
+  // Load games pertama kali
+  loadGames();
+
+  // ===== KONEKSI DENGAN ADMIN PANEL =====
+  // Fungsi untuk membaca data dari LocalStorage (yang di-set admin)
+  function loadProductsFromAdmin() {
+      // Coba baca data dari LocalStorage yang diset admin
+      const adminProducts = localStorage.getItem('xyrostore_admin_products');
+      
+      if (adminProducts) {
+          try {
+              const products = JSON.parse(adminProducts);
+              console.log('Data produk dari admin ditemukan:', products.length, 'produk');
+              
+              // Ganti data default dengan data dari admin
+              // Ini hanya contoh, sesuaikan dengan struktur data Anda
+              return products;
+          } catch (e) {
+              console.error('Error parsing admin products:', e);
+          }
+      }
+      
+      // Jika tidak ada data dari admin, gunakan data default
+      return allProducts;
+  }
+
+  // Fungsi untuk update allProducts dengan data dari admin
+  function updateProductsWithAdminData() {
+      const adminData = loadProductsFromAdmin();
+      
+      // Update allProducts jika ada data dari admin
+      if (adminData && adminData.length > 0) {
+          // Ganti allProducts dengan data dari admin
+          // Note: Hati-hati dengan struktur data, sesuaikan
+          
+          // Contoh: Update gameData dengan data dari admin
+          // gameData['topup-games'] = adminData.filter(p => p.category === 'topup-games');
+          // gameData['apps-premium'] = adminData.filter(p => p.category === 'apps-premium');
+          
+          console.log('Produk diupdate dengan data dari admin panel');
+      }
+  }
+
+  // Panggil fungsi ini saat halaman dimuat
+  document.addEventListener('DOMContentLoaded', function() {
+      // Tunggu sebentar untuk memastikan semua sudah dimuat
+      setTimeout(() => {
+          updateProductsWithAdminData();
+          
+          // Reload games setelah data diupdate
+          if (typeof loadGames === 'function') {
+              loadGames();
+          }
+          
+          // Update search data
+          if (typeof allProducts !== 'undefined') {
+              console.log('Total produk tersedia:', allProducts.length);
+          }
+      }, 1000);
+  });
+
+  // Fungsi untuk auto-refresh produk setiap 30 detik (opsional)
+  setInterval(() => {
+      updateProductsWithAdminData();
+  }, 30000);
+
+</script>
+
+</body>
+</html>

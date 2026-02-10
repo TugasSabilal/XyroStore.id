@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cek Invoice - XyroStore</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- 1. PIXEL FONT (Google Fonts) -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  
+  <!-- 2. NORMAL FONT (Poppins) -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* --- FONT UTAMA (Wajib Pixel) --- */
+    body {
+      font-family: 'Press Start 2P', cursive; 
+      font-size: 12px;
+      line-height: 1.6;
+      background-color: #050505; 
+      color: white;
+      min-height: 100vh;
+    }
+
+    /* --- FONT KHUSUS (Normal) HANYA UNTUK TABEL TRANSAKSI --- */
+    .font-sans-ui {
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #111; }
+    ::-webkit-scrollbar-thumb { background: #39FF14; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #2eb810; }
+
+    /* UTILITIES */
+    .text-neon-green { color: #39FF14; }
+    .text-neon-gold { color: #FFD700; }
+    
+    .pixel-border {
+      border: 2px solid #39FF14;
+      box-shadow: 0 0 5px rgba(57, 255, 20, 0.5), inset 0 0 5px rgba(57, 255, 20, 0.2);
+    }
+
+    .card {
+      background: rgba(15, 56, 15, 0.1); 
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(57, 255, 20, 0.2);
+      border-radius: 8px; 
+    }
+    
+    /* INPUT */
+    .input-retro {
+      background: #111;
+      border: 2px solid #39FF14;
+      color: #39FF14;
+      transition: all 0.3s;
+    }
+    .input-retro:focus {
+      outline: none;
+      box-shadow: 0 0 10px #39FF14;
+    }
+    .input-retro::placeholder {
+      color: rgba(57, 255, 20, 0.5);
+    }
+
+    /* BUTTONS */
+    .btn-neon {
+      background: #0F380F;
+      color: #39FF14;
+      border: 2px solid #39FF14;
+      transition: all 0.3s;
+      text-transform: uppercase;
+      font-weight: bold;
+      letter-spacing: 1px;
+      padding: 10px 20px;
+      font-family: 'Press Start 2P', cursive !important; 
+    }
+    .btn-neon:hover {
+      background: #39FF14;
+      color: #000;
+      box-shadow: 0 0 15px #39FF14;
+    }
+
+    /* BUTTON UNTUK PROSES ADMIN - WARNA BIRU */
+    .btn-process-admin {
+      background: #1a237e;
+      color: #64b5f6;
+      border: 2px solid #64b5f6;
+      transition: all 0.3s;
+      text-transform: uppercase;
+      font-weight: bold;
+      letter-spacing: 1px;
+      padding: 10px 20px;
+      font-family: 'Press Start 2P', cursive !important; 
+    }
+    .btn-process-admin:hover {
+      background: #64b5f6;
+      color: #000;
+      box-shadow: 0 0 15px #64b5f6;
+    }
+
+    /* BUTTON DISABLED MENUNGGU PROSES */
+    .btn-waiting-process {
+      background: #5d4037;
+      color: #ffcc80;
+      border: 2px solid #ffcc80;
+      text-transform: uppercase;
+      font-weight: bold;
+      letter-spacing: 1px;
+      padding: 10px 20px;
+      font-family: 'Press Start 2P', cursive !important;
+      cursor: not-allowed;
+      opacity: 0.8;
+    }
+
+    /* MOBILE MENU */
+    .mobile-menu-overlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8); z-index: 40; display: none; backdrop-filter: blur(2px);
+    }
+    .mobile-menu {
+      position: fixed; top: 0; left: 0; width: 280px; max-width: 80%; height: 100%; background: #0F380F;
+      z-index: 50; transform: translateX(-100%); transition: transform 0.3s ease-out; border-right: 2px solid #39FF14;
+      display: flex; flex-direction: column;
+      font-family: 'Press Start 2P', cursive !important;
+    }
+    .mobile-menu.active { transform: translateX(0); }
+    .mobile-menu-overlay.active { display: block; }
+
+    /* STATUS BADGES - DITAMBAH STATUS PROSES */
+    .status-badge {
+      padding: 4px 8px;
+      font-size: 10px;
+      font-weight: bold;
+      text-transform: uppercase;
+      border: 1px solid;
+      font-family: 'Poppins', sans-serif !important;
+    }
+    .status-waiting { 
+      color: #ffcc80 !important; 
+      background: rgba(255, 204, 128, 0.1); 
+      border-color: #ffcc80; 
+    }
+    .status-processing { 
+      color: #64b5f6 !important; 
+      background: rgba(100, 181, 246, 0.1); 
+      border-color: #64b5f6; 
+    }
+    .status-success { 
+      color: #00FF00 !important; 
+      background: rgba(0, 255, 0, 0.1); 
+      border-color: #00FF00; 
+    }
+    .status-failed { 
+      color: #FF3333 !important; 
+      background: rgba(255, 51, 51, 0.1); 
+      border-color: #FF3333; 
+    }
+
+    /* ANIMASI FADE IN DOWN */
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in-down {
+      animation: fadeInDown 0.5s ease-out forwards;
+    }
+
+    /* FIX UNTUK NOMINAL BESAR */
+    .price-large {
+      font-size: 1.5rem !important;
+      letter-spacing: -0.5px;
+      word-break: break-all;
+    }
+    
+    @media (max-width: 768px) {
+      .price-large {
+        font-size: 1.2rem !important;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .price-large {
+        font-size: 1rem !important;
+      }
+    }
+
+    /* MOBILE SCROLL & CARD */
+    .mobile-scroll-container {
+      display: none;
+      overflow-x: auto;
+      padding: 0 16px 16px;
+      margin: 0 -16px;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+      scroll-behavior: smooth;
+    }
+    .mobile-scroll-container.active {
+      display: flex !important;
+    }
+    .mobile-scroll-container::-webkit-scrollbar { display: none; }
+    
+    .mobile-card {
+      flex: 0 0 auto;
+      width: 200px;
+      height: 190px;
+      background: #111;
+      border: 2px solid #39FF14;
+      border-radius: 8px;
+      padding: 12px;
+      margin-right: 12px;
+      font-family: 'Poppins', sans-serif !important;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* BADGE MOBILE */
+    .mobile-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 8px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    /* STYLING KHUSUS UNTUK NOMINAL DI MOBILE */
+    .mobile-price-container {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .mobile-price-label {
+      font-size: 9px !important;
+      color: #9CA3AF !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .mobile-price-amount {
+      font-size: 16px !important;
+      font-weight: bold !important;
+      color: white !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      direction: ltr;
+    }
+    
+    .mobile-price-amount-small {
+      font-size: 14px !important;
+    }
+    
+    .mobile-price-amount-xsmall {
+      font-size: 12px !important;
+    }
+    
+    .mobile-currency {
+      font-size: 10px !important;
+      color: #39FF14 !important;
+      margin-right: 2px;
+    }
+
+    /* PULSE ANIMATION */
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+    .pulse-glow {
+      animation: pulse-glow 2s infinite;
+    }
+
+    /* INVOICE CARD SPECIFIC */
+    .invoice-mobile-view {
+      display: none;
+    }
+    
+    /* RESPONSIVE BREAKPOINTS */
+    @media (max-width: 767px) {
+      .invoice-mobile-view {
+        display: block;
+      }
+      .invoice-desktop-view {
+        display: none;
+      }
+      
+      /* Perbaikan untuk nominal di card mobile */
+      .mobile-card {
+        width: 185px;
+        height: 190px;
+        padding: 10px;
+      }
+      
+      .mobile-price-container {
+        bottom: 6px;
+        left: 6px;
+        right: 6px;
+      }
+    }
+    
+    @media (max-width: 400px) {
+      .mobile-card {
+        width: 170px;
+        height: 185px;
+      }
+      
+      .mobile-price-amount {
+        font-size: 14px !important;
+      }
+      
+      .mobile-price-amount-xsmall {
+        font-size: 11px !important;
+      }
+    }
+    
+    @media (max-width: 360px) {
+      .mobile-card {
+        width: 160px;
+      }
+    }
+    
+    /* FIX LAYOUT DETAIL PEMBAYARAN */
+    .payment-detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .payment-detail-label {
+      color: #9CA3AF;
+      font-size: 12px;
+      min-width: 140px;
+    }
+    
+    .payment-detail-value {
+      color: white;
+      font-weight: bold;
+      text-align: right;
+      flex: 1;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+    
+    .payment-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-top: 2px solid rgba(57, 255, 20, 0.5);
+      margin-top: 8px;
+    }
+    
+    .payment-total-label {
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    
+    .payment-total-value {
+      color: #39FF14;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    
+    @media (max-width: 768px) {
+      .payment-total-value {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body class="selection:bg-[#39FF14] selection:text-black">
+
+<!-- NAVBAR SECTION -->
+<div id="main-content">
+  <!-- NAVBAR ATAS -->
+  <header class="bg-[#111] border-b-4 border-[#39FF14] pixel-border sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+      
+      <!-- LOGO -->
+      <div class="flex items-center space-x-3">
+        <img src="/img/LogoStore.png" 
+             alt="XyroStore Logo" 
+             style="width:69.75px; height:40px;" 
+             class="object-contain drop-shadow-[0_0_6px_#39FF14]">
+        <span class="text-[15px] text-[#39FF14] tracking-widest font-bold hidden sm:block">XYROSTORE</span>
+      </div>
+
+      <!-- HAMBURGER MENU -->
+      <button id="menu-btn" class="md:hidden border border-[#39FF14] p-2 text-[#39FF14]">
+        <i class="fas fa-bars text-[18px]"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- NAVBAR BAWAH (Desktop Only) -->
+  <nav class="hidden md:block bg-[#0F380F] border-b-2 border-[#39FF14]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between text-[12px] font-bold">
+      <div class="flex space-x-4">
+        <a href="/index.html" class="text-[#39FF14] hover:text-[#FFD700] transition">TOPUP</a>
+        <a href="/invoice.html" class="text-[#FFD700] border-b-2 border-[#FFD700] pb-1">TRANSAKSI</a>
+        <a href="/leaderboard.html" class="text-[#39FF14] hover:text-[#FFD700] transition">LEADERBOARD</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- OVERLAY MENU MOBILE -->
+  <div id="mobile-menu-overlay" class="mobile-menu-overlay"></div>
+  <div id="mobile-menu" class="mobile-menu">
+    <div class="p-4 border-b-2 border-[#39FF14] bg-[#0F380F] flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <img src="/img/LogoStore.png" alt="Logo" style="width:52.31px; height:30px;" class="object-contain drop-shadow-[0_0_6px_#39FF14]">
+        <span class="text-[14px] text-[#39FF14] tracking-widest font-bold">XYRO</span>
+      </div>
+      <button id="close-menu-btn" class="text-[#39FF14] hover:text-[#FFD700] text-[18px]"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="p-4 space-y-2">
+      <a href="/index.html" class="block py-3 px-4 bg-[#111] border-2 border-[#39FF14] text-[#39FF14] hover:bg-[#39FF14] hover:text-black transition-colors font-bold text-center text-[14px]">TOPUP</a>
+      <a href="/invoice.html" class="block py-3 px-4 bg-[#111] border-2 border-[#FFD700] text-[#FFD700] hover:bg-[#FFD700] hover:text-black transition-colors font-bold text-center text-[14px] shadow-[0_0_10px_rgba(255,215,0,0.3)]">TRANSAKSI</a>
+      <a href="/leaderboard.html" class="block py-3 px-4 bg-[#111] border-2 border-[#39FF14] text-[#39FF14] hover:bg-[#39FF14] hover:text-black transition-colors font-bold text-center text-[14px]">LEADERBOARD</a>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN PAGE CONTENT -->
+<div class="max-w-6xl mx-auto px-4 py-8 md:py-12 fade-in">
+  
+  <!-- HEADER SECTION -->
+  <div class="text-center mb-10">
+    <h1 class="text-2xl md:text-4xl font-bold text-white mb-3">
+      <span class="text-[#39FF14]">Cek Invoice</span>
+    </h1>
+    <p class="text-gray-400 text-[12px] md:text-[14px]">
+      Lihat status invoice dan tunggu proses admin
+    </p>
+  </div>
+
+  <!-- SEARCH SECTION -->
+  <div class="card p-6 md:p-8 mb-8 border-l-4 border-l-[#39FF14]">
+    <div class="flex flex-col md:flex-row gap-4 items-end md:items-center">
+      <div class="w-full">
+        <label class="block text-[#FFD700] text-[10px] font-bold mb-2 uppercase tracking-wider">Nomor Invoice</label>
+        <div class="relative">
+          <i class="fas fa-search absolute left-4 top-3.5 text-gray-500 text-[16px]"></i>
+          <input type="text" id="invoiceInput" placeholder="Masukkan nomor invoice" class="input-retro w-full pl-12 pr-4 py-3 text-[12px]">
+        </div>
+      </div>
+      <button onclick="searchInvoice()" class="w-full md:w-auto btn-neon text-[12px] shadow-[0_0_10px_#39FF14]">
+        <i class="fas fa-search mr-2"></i> CEK STATUS
+      </button>
+    </div>
+    <p class="text-[10px] text-gray-500 mt-2 text-right">
+      Contoh: INV-XYRO-20250103-1001 (Invoice 2.3 Juta)
+    </p>
+  </div>
+  
+  <!-- INVOICE RESULTS AREA -->
+  <div id="invoiceResults" class="mb-8"></div>
+  
+  <!-- LIVE TRANSACTIONS SECTION -->
+  <div class="card p-6 border-t-4 border-t-[#39FF14]">
+    <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+      <h3 class="text-2xl md:text-3xl font-bold text-white flex items-center">
+        <i class="fas fa-bolt text-[#FFD700] mr-2"></i>
+        Transaksi Real-Time
+      </h3>
+      <span class="text-[10px] text-[#39FF14] border border-[#39FF14] px-3 py-1 rounded">LIVE</span>
+    </div>
+    
+    <div class="mb-4">
+      <p class="text-gray-400 text-[12px] md:text-[14px] text-center md:text-left font-sans-ui">
+        Aktivitas transaksi terbaru
+      </p>
+    </div>
+
+    <!-- DESKTOP VIEW: TABEL -->
+    <div class="hidden md:block overflow-x-auto">
+      <table class="w-full">
+        <thead>
+          <tr class="border-b border-gray-700 bg-[#0F380F]/30">
+            <th class="text-left py-3 px-2 text-[#FFD700] font-bold font-sans-ui">Waktu</th>
+            <th class="text-left py-3 px-2 text-[#FFD700] font-bold font-sans-ui">Invoice</th>
+            <th class="text-left py-3 px-2 text-[#FFD700] font-bold font-sans-ui">Game</th>
+            <th class="text-left py-3 px-2 text-[#FFD700] font-bold font-sans-ui">Nominal</th>
+            <th class="text-left py-3 px-2 text-[#FFD700] font-bold font-sans-ui">Status</th>
+          </tr>
+        </thead>
+        <tbody id="liveTransactionsBody" class="divide-y divide-gray-800">
+          <!-- JS Populated -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- MOBILE VIEW: HORIZONTAL CARDS -->
+    <div class="mobile-scroll-container" id="mobileTransactionsContainer">
+      <!-- JS Populated Cards -->
+    </div>
+
+    <!-- MOBILE NO DATA PLACEHOLDER -->
+    <div id="mobileNoData" class="md:hidden text-center py-8 text-gray-500">
+      <i class="fas fa-sync-alt fa-spin text-2xl mb-2"></i>
+      <p class="text-sm">Memuat data transaksi...</p>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="mt-12 border-t border-[#39FF14] bg-[#050505] py-8">
+  <div class="max-w-6xl mx-auto px-4 text-center">
+    <p class="text-[#39FF14] font-bold text-2xl mb-2">XYROSTORE</p>
+    <p class="text-gray-500 text-[10px]">© 2024 XyroStore - Platform Topup Game Terpercaya</p>
+  </div>
+</footer>
+
+<!-- LOADING MODAL -->
+<div id="loadingModal" class="fixed inset-0 bg-black/90 z-50 hidden flex items-center justify-center">
+  <div class="text-center">
+    <div class="w-16 h-16 border-4 border-[#39FF14] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+    <h3 class="text-[#39FF14] font-bold text-xl animate-pulse">MEMPROSES DATA...</h3>
+  </div>
+</div>
+
+<script>
+// ===== DATA MOCKUP YANG SUDAH DIUBAH =====
+const demoInvoices = {
+  'INV-XYRO-20250103-1001': {
+    id: 'INV-XYRO-20250103-1001', 
+    date: '3/1/2026, 17.08.35', 
+    product: '10050 Diamonds', 
+    game: 'Mobile Legends', 
+    playerId: '4234234', 
+    price: 2383000, 
+    total: 2383000, 
+    status: 'waiting', // STATUS DIUBAH!
+    paymentMethod: 'OVO', 
+    paymentCode: 'OVO-504208047', 
+    statusText: 'MENUNGGU PROSES ADMIN', // STATUS TEXT DIUBAH!
+    description: 'Segera selesaikan pembayaran melalui WhatsApp Admin. Silakan selesaikan pembayaran dalam waktu 24 jam.', 
+    timeline: [
+      { step: 'Invoice dibuat', time: '17:08', status: 'completed' }, 
+      { step: 'Menunggu proses admin', time: 'Sekarang', status: 'active' }, // DIUBAH!
+      { step: 'Verifikasi pembayaran', time: '-', status: 'pending' },
+      { step: 'Diamond dikirim', time: '-', status: 'pending' }
+    ] 
+  },
+  'INV-XYRO-20250103-1002': {
+    id: 'INV-XYRO-20250103-1002', 
+    date: '3/1/2026, 16:45:22', 
+    product: '500 Diamonds', 
+    game: 'Free Fire', 
+    playerId: '123456789', 
+    price: 75000, 
+    total: 75000, 
+    status: 'processing', 
+    paymentMethod: 'DANA', 
+    paymentCode: 'DANA-987654321',
+    statusText: 'SEDANG DIPROSES', 
+    description: 'Pembayaran telah diterima, sedang memproses pengiriman.', 
+    timeline: [
+      { step: 'Invoice dibuat', time: '16:45', status: 'completed' }, 
+      { step: 'Konfirmasi WhatsApp', time: '16:46', status: 'completed' }, 
+      { step: 'Sedang diproses admin', time: 'Sekarang', status: 'active' }, // DIUBAH!
+      { step: 'Pengiriman diamond', time: '-', status: 'pending' }
+    ] 
+  },
+  'INV-XYRO-20250103-1003': {
+    id: 'INV-XYRO-20250103-1003', 
+    date: '3/1/2026, 15:30:15', 
+    product: 'Twilight Pass', 
+    game: 'PUBG Mobile', 
+    playerId: '987654321', 
+    price: 150000, 
+    total: 150000, 
+    status: 'success', 
+    paymentMethod: 'ShopeePay', 
+    paymentCode: 'SPAY-123456789',
+    statusText: 'SUKSES', 
+    description: 'Transaksi berhasil! Diamond telah dikirim ke akun Anda.', 
+    timeline: [
+      { step: 'Invoice dibuat', time: '15:30', status: 'completed' }, 
+      { step: 'Diproses admin', time: '15:31', status: 'completed' }, 
+      { step: 'Diamond diproses', time: '15:32', status: 'completed' },
+      { step: 'Pengiriman sukses', time: '15:33', status: 'completed' }
+    ] 
+  }
+};
+
+// ===== DOM Elements =====
+const invoiceInput = document.getElementById('invoiceInput');
+const invoiceResults = document.getElementById('invoiceResults');
+const loadingModal = document.getElementById('loadingModal');
+const liveTransactionsBody = document.getElementById('liveTransactionsBody');
+const mobileTransactionsContainer = document.getElementById('mobileTransactionsContainer');
+const mobileNoData = document.getElementById('mobileNoData');
+
+// ===== RANDOM DATA GENERATOR UNTUK LIVE TRANSACTIONS =====
+const randomGames = ['Free Fire', 'Mobile Legends', 'PUBG Mobile', 'Valorant'];
+const randomInvoices = ['XYRO', 'GAME', 'TOPUP', 'STORE'];
+
+function generateRandomTransaction(isNew) {
+  const randomGame = randomGames[Math.floor(Math.random() * randomGames.length)];
+  const randomInv = randomInvoices[Math.floor(Math.random() * randomInvoices.length)];
+  const randomPrice = [15000, 25000, 50000, 100000, 150000, 250000, 500000, 750000, 1000000, 2383000][Math.floor(Math.random() * 10)];
+  const randomStatus = ['pending', 'processing', 'success'][Math.floor(Math.random() * 3)];
+  const randomTime = isNew ? 'Baru saja' : Math.floor(Math.random() * 10) + ' menit lalu';
+  const randomInvoice = 'INV-' + randomInv + '-' + Math.floor(Math.random() * 1000000);
+  
+  return {
+    date: randomTime,
+    invoice: 'INV-...-' + randomInvoice.toString().slice(-4),
+    fullInvoice: randomInvoice,
+    price: randomPrice,
+    status: randomStatus,
+    game: randomGame,
+  };
+}
+
+// Live Transactions Data
+let liveTransactions = [
+  generateRandomTransaction(false),
+  generateRandomTransaction(false),
+  generateRandomTransaction(false),
+  generateRandomTransaction(false),
+  generateRandomTransaction(false)
+];
+
+// ===== UTILITIES =====
+function formatCurrency(amount) {
+  const formatter = new Intl.NumberFormat('id-ID', { 
+    style: 'currency', 
+    currency: 'IDR', 
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+  });
+  
+  let result = formatter.format(amount);
+  if (result.length > 20) {
+    const numStr = amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return `Rp ${numStr}`;
+  }
+  
+  return result;
+}
+
+function showMobileContainer() {
+  if (window.innerWidth < 768 && mobileTransactionsContainer) {
+    mobileTransactionsContainer.classList.add('active');
+    if (mobileNoData) mobileNoData.style.display = 'none';
+  } else if (mobileTransactionsContainer) {
+    mobileTransactionsContainer.classList.remove('active');
+  }
+}
+
+function hideMobileNoData() {
+  if (mobileNoData) {
+    mobileNoData.style.display = 'none';
+  }
+}
+
+// ===== INITIALIZE =====
+document.addEventListener('DOMContentLoaded', function() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlId = urlParams.get('id');
+
+  if (urlId) {
+    invoiceInput.value = urlId;
+    searchInvoice();
+  } else {
+    showMobileContainer();
+    loadLiveTransactions();
+  }
+  
+  startLiveUpdates();
+});
+
+window.addEventListener('resize', showMobileContainer);
+
+// ===== FUNGSI PENCARIAN INVOICE =====
+function searchInvoice() {
+  const invoiceId = invoiceInput.value.trim().toUpperCase();  
+  if (!invoiceId) {
+    alert('Masukkan nomor invoice terlebih dahulu!');
+    return;
+  }
+  
+  loadingModal.classList.remove('hidden');
+
+  setTimeout(() => {
+    loadingModal.classList.add('hidden');
+
+    let invoiceData = null;
+
+    // Cari di demo data
+    if (demoInvoices[invoiceId]) {
+      invoiceData = demoInvoices[invoiceId];
+    }
+
+    // Cari di localStorage (jika ada dari halaman lain)
+    if (!invoiceData) {
+      const storedInvoices = JSON.parse(localStorage.getItem('xyro_invoices') || "[]");
+      invoiceData = storedInvoices.find(inv => inv.id === invoiceId);
+    }
+
+    if (invoiceData) {
+      displayInvoice(invoiceData);
+    } else {
+      displayNotFound();
+    }
+  }, 800); 
+}
+
+// ===== FUNGSI MENAMPILKAN INVOICE - YANG SUDAH DIUBAH =====
+function displayInvoice(invoice) {
+  // Mapping status ke warna dan text
+  const statusConfig = {
+    'waiting': {
+      class: 'status-waiting',
+      text: 'MENUNGGU PROSES ADMIN',
+      timelineActiveColor: '#ffcc80' // Kuning
+    },
+    'processing': {
+      class: 'status-processing', 
+      text: 'SEDANG DIPROSES',
+      timelineActiveColor: '#64b5f6' // Biru
+    },
+    'success': {
+      class: 'status-success',
+      text: 'SUKSES',
+      timelineActiveColor: '#39FF14' // Hijau
+    },
+    'failed': {
+      class: 'status-failed',
+      text: 'GAGAL',
+      timelineActiveColor: '#FF3333' // Merah
+    }
+  };
+
+  const config = statusConfig[invoice.status] || statusConfig.waiting;
+  
+  // Generate timeline HTML
+  let timelineHTML = '';
+  invoice.timeline.forEach(t => {
+    timelineHTML += `
+      <div class="flex items-center mb-3">
+        <div class="w-3 h-3 rounded-full mr-3 flex-shrink-0 
+          ${t.status === 'completed' ? 'bg-[#39FF14]' : 
+            t.status === 'active' ? 'bg-[${config.timelineActiveColor}] animate-pulse' : 
+            'bg-gray-600'}"></div>
+        <div class="flex-1">
+          <p class="text-sm font-bold ${t.status === 'completed' ? 'text-gray-400' : 'text-white'}">${t.step}</p>
+          <p class="text-[10px] text-gray-500 font-sans-ui">${t.time}</p>
+        </div>
+      </div>
+    `;
+  });
+
+  // LOGIC TOMBOL YANG DIUBAH:
+  // 1. Jika status "waiting" -> Tampilkan "MENUNGGU PROSES ADMIN" (disabled)
+  // 2. Jika status "processing" -> Tampilkan "DIPROSES ADMIN" (biru, disabled)
+  // 3. Jika status lain -> Tampilkan sesuai kebutuhan
+  
+  let actionButtons = '';
+  
+  if (invoice.status === 'waiting') {
+    // STATUS: MENUNGGU PROSES ADMIN
+    actionButtons = `
+      <!-- TOMBOL UTAMA: MENUNGGU PROSES ADMIN (DISABLED, KUNING) -->
+      <button class="btn-waiting-process w-full py-3 text-[12px] mb-3">
+        <i class="fas fa-user-clock mr-2"></i> MENUNGGU PROSES ADMIN
+      </button>
+      
+      <!-- INFO BOX -->
+      <div class="text-center p-3 bg-yellow-900/20 border border-yellow-700 rounded mb-3">
+        <p class="text-yellow-300 text-[10px]">
+          <i class="fas fa-info-circle mr-1"></i>
+          Invoice Anda sedang antri untuk diproses oleh admin
+        </p>
+      </div>
+      
+      <!-- TOMBOL SIMPAN INVOICE -->
+      <button onclick="downloadInvoice('${invoice.id}')" class="w-full py-3 border border-gray-600 text-gray-300 hover:text-white hover:border-gray-400 text-[12px]">
+        <i class="fas fa-download mr-2"></i> SIMPAN INVOICE
+      </button>
+    `;
+  } else if (invoice.status === 'processing') {
+    // STATUS: SEDANG DIPROSES
+    actionButtons = `
+      <!-- TOMBOL UTAMA: DIPROSES ADMIN (DISABLED, BIRU) -->
+      <button class="btn-process-admin w-full py-3 text-[12px] mb-3" disabled>
+        <i class="fas fa-cogs mr-2"></i> DIPROSES OLEH ADMIN
+      </button>
+      
+      <!-- INFO BOX -->
+      <div class="text-center p-3 bg-blue-900/20 border border-blue-700 rounded mb-3">
+        <p class="text-blue-300 text-[10px]">
+          <i class="fas fa-info-circle mr-1"></i>
+          Admin sedang memproses pesanan Anda
+        </p>
+      </div>
+      
+      <!-- TOMBOL SIMPAN INVOICE -->
+      <button onclick="downloadInvoice('${invoice.id}')" class="w-full py-3 border border-gray-600 text-gray-300 hover:text-white hover:border-gray-400 text-[12px]">
+        <i class="fas fa-download mr-2"></i> SIMPAN INVOICE
+      </button>
+    `;
+  } else if (invoice.status === 'success') {
+    // STATUS: SUKSES
+    actionButtons = `
+      <!-- TOMBOL UNDUH INVOICE -->
+      <button onclick="downloadInvoice('${invoice.id}')" class="btn-neon w-full py-3 text-[12px] mb-3">
+        <i class="fas fa-download mr-2"></i> UNDUH INVOICE
+      </button>
+      
+      <!-- INFO BOX -->
+      <div class="text-center p-3 bg-green-900/20 border border-green-700 rounded mb-3">
+        <p class="text-green-300 text-[10px]">
+          <i class="fas fa-check-circle mr-1"></i>
+          Transaksi berhasil! Diamond telah dikirim
+        </p>
+      </div>
+    `;
+  } else {
+    // STATUS: GAGAL atau lainnya
+    actionButtons = `
+      <button onclick="retryPayment('${invoice.id}')" class="btn-neon w-full py-3 text-[12px] mb-3">
+        <i class="fas fa-redo mr-2"></i> COBA LAGI
+      </button>
+    `;
+  }
+
+  // Format harga
+  const hargaFormatted = formatCurrency(invoice.price);
+  const totalFormatted = formatCurrency(invoice.total || invoice.price);
+
+  const html = `
+    <div class="card p-0 overflow-hidden fade-in-down border border-[#39FF14]">
+      <!-- HEADER INVOICE -->
+      <div class="bg-[#0F380F] p-6 border-b border-[#39FF14] flex flex-col md:flex-row justify-between items-start md:items-center">
+        <div class="mb-4 md:mb-0">
+          <h2 class="text-xl font-bold text-[#39FF14]">${invoice.product}</h2>
+          <p class="text-xs text-gray-400 font-sans-ui mt-1">
+            <i class="fas fa-gamepad mr-1"></i>${invoice.game} | 
+            <i class="fas fa-id-card mr-1 ml-2"></i>ID: ${invoice.playerId}
+          </p>
+          <p class="text-[10px] text-gray-500 mt-2">
+            <i class="far fa-clock mr-1"></i>${invoice.date}
+          </p>
+        </div>
+        <!-- STATUS BADGE YANG SUDAH DIUBAH -->
+        <span class="status-badge ${config.class} text-[12px] px-4 py-2">
+          ${config.text}
+        </span>
+      </div>
+      
+      <!-- CONTENT INVOICE -->
+      <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- KOLOM KIRI: DETAIL PEMBAYARAN -->
+        <div>
+          <div class="bg-[#111] p-5 border border-gray-800 mb-4 rounded-lg">
+            <p class="text-[10px] text-[#FFD700] uppercase font-bold mb-4 tracking-wider">
+              <i class="fas fa-receipt mr-2"></i>Detail Pembayaran
+            </p>
+            
+            <div class="space-y-3">
+              <!-- Metode Pembayaran -->
+              <div class="payment-detail-row">
+                <span class="payment-detail-label">Metode Pembayaran</span>
+                <span class="payment-detail-value">${invoice.paymentMethod || 'OVO'}</span>
+              </div>
+              
+              <!-- Kode Pembayaran -->
+              <div class="payment-detail-row">
+                <span class="payment-detail-label">Kode Pembayaran</span>
+                <span class="payment-detail-value text-[#39FF14] font-mono">${invoice.paymentCode || invoice.id}</span>
+              </div>
+              
+              <!-- Harga Produk -->
+              <div class="payment-detail-row">
+                <span class="payment-detail-label">Harga Produk</span>
+                <span class="payment-detail-value">${hargaFormatted}</span>
+              </div>
+              
+              <!-- Biaya Admin -->
+              <div class="payment-detail-row">
+                <span class="payment-detail-label">Biaya Admin</span>
+                <span class="payment-detail-value">Rp 0</span>
+              </div>
+              
+              <!-- TOTAL -->
+              <div class="payment-total-row">
+                <span class="payment-total-label">TOTAL</span>
+                <span class="payment-total-value price-large">${totalFormatted}</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- ACTION BUTTONS YANG SUDAH DIUBAH -->
+          <div class="space-y-3">
+            ${actionButtons}
+          </div>
+        </div>
+        
+        <!-- KOLOM KANAN: STATUS PESANAN -->
+        <div>
+          <p class="text-[10px] text-[#FFD700] uppercase font-bold mb-4 tracking-wider">
+            <i class="fas fa-history mr-2"></i>Status Pesanan
+          </p>
+          
+          <div class="bg-[#111] p-5 border border-gray-800 rounded-lg mb-6">
+            ${timelineHTML}
+          </div>
+          
+          <!-- PESAN SISTEM -->
+          <div class="p-4 bg-[#0F380F]/30 border border-[#39FF14]/30 rounded-lg">
+            <p class="text-[10px] text-[#FFD700] uppercase font-bold mb-2 tracking-wider">
+              <i class="fas fa-comment-alt mr-2"></i>Pesan Sistem
+            </p>
+            <p class="text-sm text-gray-300 font-sans-ui leading-relaxed">
+              ${invoice.description}
+            </p>
+            
+            <!-- INFO TAMBAHAN UNTUK STATUS MENUNGGU -->
+            ${invoice.status === 'waiting' ? `
+              <div class="mt-3 p-3 bg-yellow-900/30 border-l-4 border-yellow-600">
+                <p class="text-yellow-200 text-[10px]">
+                  <i class="fas fa-clock mr-1"></i>
+                  <strong>Estimasi:</strong> Admin akan memproses dalam 1-24 jam
+                </p>
+              </div>
+            ` : ''}
+            
+            ${invoice.status === 'processing' ? `
+              <div class="mt-3 p-3 bg-blue-900/30 border-l-4 border-blue-600">
+                <p class="text-blue-200 text-[10px]">
+                  <i class="fas fa-cogs mr-1"></i>
+                  <strong>Proses:</strong> Diamond sedang dikirim ke akun Anda
+                </p>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      </div>
+      
+      <!-- MOBILE VIEW -->
+      <div class="invoice-mobile-view p-6 border-t border-gray-800">
+        <div class="text-center">
+          <p class="text-[10px] text-gray-500 mb-2">Invoice ID</p>
+          <p class="text-[#39FF14] font-mono font-bold text-sm break-all">${invoice.id}</p>
+          <button onclick="copyToClipboard('${invoice.id}')" class="mt-3 text-[10px] text-gray-400 hover:text-[#39FF14] px-3 py-1 border border-gray-700 rounded">
+            <i class="fas fa-copy mr-1"></i> Salin Invoice
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+  
+  invoiceResults.innerHTML = html;
+  invoiceResults.classList.remove('hidden');
+}
+
+function displayNotFound() {
+  const html = `
+    <div class="text-center p-10 card border-2 border-red-500/50 fade-in-down">
+      <i class="fas fa-search text-red-500 text-4xl mb-4"></i>
+      <h3 class="text-2xl font-bold text-white mb-2">INVOICE TIDAK DITEMUKAN</h3>
+      <p class="text-gray-400 text-sm mb-6 font-sans-ui">Pastikan nomor invoice yang Anda masukkan benar.</p>
+      <div class="space-y-3">
+        <button onclick="invoiceInput.value = 'INV-XYRO-20250103-1001'; searchInvoice()" class="btn-waiting-process px-6 py-3 text-sm">
+          <i class="fas fa-magic mr-2"></i> CONTOH INVOICE 2.3 JUTA
+        </button>
+        <p class="text-[10px] text-gray-500 mt-4">
+          Format: INV-XXXX-YYYYMMDD-NNNN<br>
+          Contoh: INV-XYRO-20250103-1001
+        </p>
+      </div>
+    </div>
+  `;
+  invoiceResults.innerHTML = html;
+}
+
+// ===== LIVE TRANSACTIONS (TIDAK DIUBAH) =====
+function addTransactionToDOM(t) {
+  hideMobileNoData();
+  
+  // 1. DESKTOP VIEW (Table)
+  if (window.innerWidth >= 768) {
+    const tr = document.createElement('tr');
+    tr.className = "hover:bg-[#0F380F]/20 transition-colors fade-in-down font-sans-ui";
+    
+    tr.innerHTML = `
+      <td class="py-3 px-2 text-gray-400 text-[12px]">
+        <i class="fas fa-clock mr-2"></i>${t.date}
+      </td>
+      <td class="py-3 px-2">
+        <div class="font-mono text-[#39FF14] text-[12px]">${t.invoice}</div>
+      </td>
+      <td class="py-3 px-2 text-gray-300 text-[12px]">
+        <i class="fas fa-gamepad mr-2"></i>${t.game}
+      </td>
+      <td class="py-3 px-2 text-white font-bold text-[12px] whitespace-nowrap">${formatCurrency(t.price)}</td>
+      <td class="py-3 px-2">
+        <span class="status-badge status-${t.status} text-[10px] px-3 py-1">
+          ${t.status === 'success' ? '<i class="fas fa-check mr-1"></i>' : 
+            t.status === 'processing' ? '<i class="fas fa-cogs mr-1"></i>' : 
+            '<i class="fas fa-clock mr-1"></i>'}
+          ${t.status}
+        </span>
+      </td>
+    `;
+    liveTransactionsBody.insertBefore(tr, liveTransactionsBody.firstChild);
+    if (liveTransactionsBody.children.length > 8) {
+      liveTransactionsBody.removeChild(liveTransactionsBody.lastChild);
+    }
+  }
+
+  // 2. MOBILE VIEW (Cards)
+  if (mobileTransactionsContainer) {
+    const div = document.createElement('div');
+    div.className = "mobile-card fade-in-down";
+    
+    const priceStr = formatCurrency(t.price);
+    
+    div.innerHTML = `
+      <div class="flex justify-between items-start mb-3">
+        <div>
+          <span class="text-[#39FF14] text-[10px] font-bold">
+            <i class="fas fa-clock mr-1"></i>${t.date}
+          </span>
+        </div>
+        <span class="mobile-badge status-${t.status}">
+          ${t.status === 'success' ? '✓' : t.status === 'processing' ? '🔄' : '⏳'}
+        </span>
+      </div>
+      <div class="mb-4">
+        <div class="text-[#FFD700] text-[14px] font-bold truncate mb-1">${t.invoice}</div>
+        <div class="text-gray-400 text-[10px] mb-2 flex items-center">
+          <i class="fas fa-gamepad mr-1"></i>${t.game}
+        </div>
+      </div>
+      
+      <div class="mobile-price-container">
+        <div class="flex justify-between items-start">
+          <div>
+            <div class="mobile-price-label">
+              <i class="fas fa-money-bill-wave mr-1"></i>
+              <span>Nominal</span>
+            </div>
+          </div>
+          <div class="text-right flex-1 min-w-0 pl-2">
+            <div class="mobile-price-amount truncate" title="${priceStr}">
+              ${priceStr}
+            </div>
+            <div class="text-[#39FF14] text-[8px] mt-1">
+              ${t.status === 'success' ? 'SUKSES' : t.status === 'processing' ? 'PROSES' : 'BARU'}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    showMobileContainer();
+    mobileTransactionsContainer.insertBefore(div, mobileTransactionsContainer.firstChild);
+    
+    if (mobileTransactionsContainer.children.length > 5) {
+      mobileTransactionsContainer.removeChild(mobileTransactionsContainer.lastChild);
+    }
+  }
+}
+
+function loadLiveTransactions() {
+  if (liveTransactionsBody) liveTransactionsBody.innerHTML = '';
+  if (mobileTransactionsContainer) mobileTransactionsContainer.innerHTML = '';
+  hideMobileNoData();
+  liveTransactions.forEach(t => addTransactionToDOM(t));
+  showMobileContainer();
+}
+
+function startLiveUpdates() {
+  setTimeout(() => {
+    const newTransaction = generateRandomTransaction(true);
+    liveTransactions.unshift(newTransaction);
+    addTransactionToDOM(newTransaction);
+  }, 2000);
+  
+  setInterval(() => {
+    const newTransaction = generateRandomTransaction(true);
+    liveTransactions.unshift(newTransaction);
+    addTransactionToDOM(newTransaction);
+    if (liveTransactions.length > 20) {
+      liveTransactions.pop();
+    }
+  }, 4000 + Math.random() * 2000);
+}
+
+// ===== HELPER FUNCTIONS =====
+function downloadInvoice(id) {
+  loadingModal.classList.remove('hidden');
+  setTimeout(() => {
+    loadingModal.classList.add('hidden');
+    alert(`Invoice ${id} berhasil diunduh!`);
+  }, 1000);
+}
+
+function retryPayment(id) {
+  invoiceInput.value = id;
+  searchInvoice();
+}
+
+function copyToClipboard(text) {
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event?.target;
+    if (btn) {
+      const original = btn.innerHTML;
+      btn.innerHTML = '<i class="fas fa-check mr-1"></i>Tersalin!';
+      setTimeout(() => {
+        btn.innerHTML = original;
+      }, 2000);
+    }
+  });
+}
+
+// ===== MOBILE MENU =====
+const menuBtn = document.getElementById("menu-btn");
+const mobileMenu = document.getElementById("mobile-menu");
+const closeMenuBtn = document.getElementById("close-menu-btn");
+const mobileMenuOverlay = document.getElementById("mobile-menu-overlay");
+
+function toggleMenu() {
+  mobileMenu.classList.toggle("active");
+  mobileMenuOverlay.classList.toggle("active");
+  document.body.style.overflow = mobileMenu.classList.contains("active") ? "hidden" : "";
+}
+
+menuBtn.addEventListener("click", toggleMenu);
+closeMenuBtn.addEventListener("click", toggleMenu);
+mobileMenuOverlay.addEventListener("click", toggleMenu);
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && mobileMenu.classList.contains("active")) {
+    toggleMenu();
+  }
+});
+
+setTimeout(showMobileContainer, 100);
+</script>
+</body>
+</html>

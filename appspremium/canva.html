@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Canva Premium - Top Up Akun</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- FONT Poppins -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f8f9fa; /* Canva Light Background */
+      color: #333333;
+    }
+    
+    /* Styling Card Canva Style */
+    .card {
+      background-color: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+      border: 1px solid #e9ecef;
+    }
+    
+    .card:hover {
+      box-shadow: 0 8px 30px rgba(2, 180, 152, 0.15);
+      border-color: #02b498;
+    }
+    
+    /* Item Grid */
+    .item-card {
+      background-color: #ffffff;
+      border-radius: 10px;
+      border: 2px solid #e9ecef;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    
+    .item-card:hover {
+      background-color: #f8fdff;
+      transform: translateY(-3px);
+      border-color: #02b498;
+    }
+    
+    .item-card.selected {
+      background: linear-gradient(135deg, #02b498, #00ccb1); /* Canva Teal Gradient */
+      border-color: #02b498;
+      box-shadow: 0 0 0 3px rgba(2, 180, 152, 0.2);
+    }
+    
+    .item-card.selected * {
+      color: white !important;
+    }
+    
+    /* Buttons */
+    .btn-primary {
+      background: linear-gradient(45deg, #02b498, #00a085); /* Canva Teal */
+      color: white;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      border-radius: 8px;
+    }
+    
+    .btn-primary:hover {
+      background: linear-gradient(45deg, #00ccb1, #02b498);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(2, 180, 152, 0.3);
+    }
+    
+    .btn-success {
+      background-color: #6c63ff; /* Canva Purple */
+      color: white;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      border-radius: 8px;
+    }
+    
+    .btn-success:hover {
+      background-color: #5a52e0;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(108, 99, 255, 0.3);
+    }
+    
+    /* Inputs */
+    .input-field {
+      background-color: #ffffff;
+      border: 2px solid #e9ecef;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      color: #333333;
+    }
+    
+    .input-field:focus {
+      border-color: #02b498;
+      box-shadow: 0 0 0 3px rgba(2, 180, 152, 0.1);
+      outline: none;
+      background-color: #ffffff;
+    }
+
+    .input-field.error {
+      border-color: #ff6b6b;
+      box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+    }
+    
+    /* Payment Methods */
+    .payment-method-new {
+      background-color: #ffffff;
+      border: 2px solid #e9ecef;
+      border-radius: 8px;
+      padding: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0;
+      height: 60px;
+    }
+    
+    .payment-method-new:hover {
+      background-color: #f8fdff;
+      border-color: #02b498;
+    }
+    
+    .payment-method-new.selected {
+      background-color: #02b498;
+      border-color: #00a085;
+      box-shadow: 0 0 0 3px rgba(2, 180, 152, 0.2);
+    }
+
+    .payment-method-new img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    
+    /* Modal */
+    .modal {
+      background-color: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(5px);
+    }
+    
+    .modal-content {
+      background-color: #ffffff;
+      border: 1px solid #e9ecef;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    }
+    
+    .rating-stars {
+      color: #ffd166; /* Canva Yellow for stars */
+    }
+    
+    /* Accordion Payment */
+    .payment-section {
+      border: 2px solid #e9ecef;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      background-color: #ffffff;
+    }
+    
+    .payment-header {
+      background-color: #f8f9fa;
+      padding: 12px 16px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.3s ease;
+    }
+    
+    .payment-header:hover {
+      background-color: #f1f3f5;
+    }
+    
+    .payment-header.active {
+      background-color: #02b498;
+      color: white;
+    }
+    
+    .payment-content {
+      background-color: #ffffff;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+    
+    .payment-content.open {
+      max-height: 2000px;
+    }
+    
+    .payment-grid-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 10px;
+      padding: 12px;
+    }
+    
+    /* Helper Buttons */
+    .btn-home {
+      background-color: #ffffff;
+      color: #333333;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      border-radius: 8px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      border: 2px solid #e9ecef;
+    }
+    
+    .btn-home:hover {
+      background-color: #f8f9fa;
+      border-color: #02b498;
+    }
+
+    .btn-invoice {
+      background-color: #ffffff;
+      color: #333333;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      border-radius: 8px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      border: 2px solid #e9ecef;
+    }
+    
+    .btn-invoice:hover {
+      background-color: #f8f9fa;
+      border-color: #6c63ff;
+    }
+
+    /* Error & Notification */
+    .error-message {
+      color: #ff6b6b;
+      font-size: 0.75rem;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background-color: #ffffff;
+      color: #333333;
+      padding: 12px 20px;
+      border-radius: 8px;
+      border-left: 4px solid #02b498;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideInRight 0.3s ease-out;
+    }
+
+    .notification.success { border-left-color: #02b498; }
+    .notification.error { border-left-color: #ff6b6b; }
+    .notification.info { border-left-color: #6c63ff; }
+
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* Number Badge */
+    .number-badge {
+      background: linear-gradient(45deg, #02b498, #00ccb1);
+      color: white;
+      border-radius: 8px;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    /* Badge Types */
+    .badge-member {
+      background-color: #02b498;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    
+    .badge-admin {
+      background-color: #6c63ff;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    
+    .badge-owner {
+      background-color: #ff6b6b;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    /* Canva Color Animation */
+    @keyframes pulse-canva {
+      0% { box-shadow: 0 0 0 0 rgba(2, 180, 152, 0.4); }
+      70% { box-shadow: 0 0 0 10px rgba(2, 180, 152, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(2, 180, 152, 0); }
+    }
+    
+    .pulse-canva {
+      animation: pulse-canva 2s infinite;
+    }
+
+    /* Price Highlight */
+    .price-highlight {
+      background: linear-gradient(45deg, #02b498, #6c63ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+  <div class="container mx-auto px-3 sm:px-4 py-6 sm:py-8 max-w-6xl">
+    <!-- Header -->
+    <header class="mb-6 sm:mb-8 flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6">
+      <div class="flex items-center gap-4">
+        <!-- Canva Logo Style -->
+        <div class="w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center rounded-xl overflow-hidden bg-gradient-to-br from-[#02b498] to-[#6c63ff] shadow-[0_0_20px_rgba(2,180,152,0.3)] pulse-canva">
+          <img src="https://play-lh.googleusercontent.com/JC3HW-ps59VAEU3vuJoi3I5XB_IQ9ISuILLudUY9uLSW7eKfqtXitrB-fF865rV4TQ" 
+               alt="Canva Logo" 
+               class="w-10 h-10 sm:w-14 sm:h-14 object-contain">
+        </div>
+        
+        <div>
+          <h1 class="text-2xl sm:text-4xl font-bold text-gray-900 tracking-wide">CANVA PREMIUM</h1>
+          <p class="text-gray-600 text-sm sm:text-base mt-1">TOP UP AKUN - PRO FEATURES - NO LIMITS</p>
+        </div>
+      </div>
+      
+      <div class="flex items-center gap-4">
+        <div class="text-center">
+          <div class="flex items-center justify-center gap-2">
+            <div class="rating-stars text-xl">
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+            </div>
+            <div class="text-2xl font-bold text-gray-900">4.9</div>
+          </div>
+          <p class="text-xs text-gray-600 mt-1">4,800+ REVIEWS</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
+      <!-- Form Utama -->
+      <div class="lg:col-span-2 space-y-6">
+        
+        <!-- 1. Pilih Paket -->
+        <div class="card p-4 sm:p-6">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="number-badge">1</div>
+            <h2 class="text-lg sm:text-xl font-semibold text-gray-900">PILIH PAKET PREMIUM</h2>
+          </div>
+          <p class="text-gray-600 mb-4 text-sm">KLIK SALAH SATU PAKET YANG INGIN DIBELI</p>
+
+          <!-- Member Plan -->
+          <div class="mb-8">
+            <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+              <span class="badge-member">★ 𝐌𝐞𝐦𝐛𝐞𝐫</span>
+              <span class="text-sm text-gray-600">+ Designer Fitur</span>
+            </h3>
+            <div id="memberPlan" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+
+          <!-- Admin Plan -->
+          <div class="mb-8">
+            <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+              <span class="badge-admin">★ 𝐀𝐝𝐦𝐢𝐧</span>
+              <span class="text-sm text-gray-600">Full Admin Access</span>
+            </h3>
+            <div id="adminPlan" class="grid grid-cols-1 gap-3"></div>
+          </div>
+
+          <!-- Owner Plan -->
+          <div class="mb-4">
+            <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+              <span class="badge-owner">★ 𝐎𝐰𝐧𝐞𝐫</span>
+              <span class="text-sm text-gray-600">Highest Privilege</span>
+            </h3>
+            <div id="ownerPlan" class="grid grid-cols-1 gap-3"></div>
+          </div>
+        </div>
+
+        <!-- 2. Pilih Pembayaran -->
+        <div class="card p-4 sm:p-6">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="number-badge">2</div>
+            <h2 class="text-lg sm:text-xl font-semibold text-gray-900">METODE PEMBAYARAN</h2>
+          </div>
+          <p class="text-gray-600 mb-4 text-sm">PILIH METODE PEMBAYARAN YANG DIINGINKAN</p>
+
+          <!-- E-Wallet & QRIS -->
+          <div class="payment-section">
+            <div class="payment-header" onclick="togglePaymentSection('ewallet')">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center rounded-lg text-white">
+                  <i class="fas fa-wallet text-sm"></i>
+                </div>
+                <h3 class="font-semibold text-sm text-gray-900">E-WALLET & QRIS</h3>
+              </div>
+              <i class="fas fa-chevron-down ml-auto transition-transform text-gray-600" id="ewallet-arrow"></i>
+            </div>
+            <div class="payment-content" id="ewallet-content">
+              <div class="payment-grid-container">
+                <div class="payment-method-new" data-method="DANA">
+                  <img src="../img/qris-dana 1.png" alt="DANA">
+                </div>
+                <div class="payment-method-new" data-method="OVO">
+                  <img src="../img/qris-ovo 1.png" alt="OVO">
+                </div>
+                <div class="payment-method-new" data-method="MANDIRI EMONEY">
+                  <img src="../img/qris-mandiri 1.png" alt="MANDIRI E-MONEY">
+                </div>
+                <div class="payment-method-new" data-method="SHOPEEPAY">
+                  <img src="../img/qris-shopee 1.png" alt="SHOPEEPAY">
+                </div>
+                <div class="payment-method-new" data-method="GOPAY">
+                  <img src="../img/qris-gopay 1.png" alt="GOPAY">
+                </div>
+                <div class="payment-method-new" data-method="LINKAJA">
+                  <img src="../img/qris-linkaja 1.png" alt="LINKAJA">
+                </div>
+                <div class="payment-method-new" data-method="BRIMO">
+                  <img src="../img/qris-bri 1.png" alt="BRIMO">
+                </div>
+                <div class="payment-method-new" data-method="BNI MOBILE">
+                  <img src="../img/qris-bni 1.png" alt="BNI MOBILE">
+                </div>
+                <div class="payment-method-new" data-method="BCA MOBILE">
+                  <img src="../img/qris-bca 1.png" alt="BCA MOBILE">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Virtual Account -->
+          <div class="payment-section">
+            <div class="payment-header" onclick="togglePaymentSection('bank')">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center rounded-lg text-white">
+                  <i class="fas fa-university text-sm"></i>
+                </div>
+                <h3 class="font-semibold text-sm text-gray-900">VIRTUAL ACCOUNT</h3>
+              </div>
+              <i class="fas fa-chevron-down ml-auto transition-transform text-gray-600" id="bank-arrow"></i>
+            </div>
+            <div class="payment-content" id="bank-content">
+              <div class="payment-grid-container">
+                <div class="payment-method-new" data-method="BRIVA"><img src="../img/bri-va 1.png" alt="BRIVA (BRI)"></div>
+                <div class="payment-method-new" data-method="BSI"><img src="../img/bsi-va 1.png" alt="BSI"></div>
+                <div class="payment-method-new" data-method="DANAMON"><img src="../img/danamon-va 1.png" alt="DANAMON"></div>
+                <div class="payment-method-new" data-method="BNC"><img src="../img/bnc-va 1.png" alt="BNC"></div>
+                <div class="payment-method-new" data-method="MAYBANK"><img src="../img/maybank-va 1.png" alt="MAYBANK"></div>
+                <div class="payment-method-new" data-method="BNI"><img src="../img/bni-va 1.png" alt="BNI"></div>
+                <div class="payment-method-new" data-method="CIMB"><img src="../img/cimbniaga.png" alt="CIMB NIAGA"></div>
+                <div class="payment-method-new" data-method="SINARMAS"><img src="../img/sinarmas-va 1.png" alt="SINARMAS"></div>
+                <div class="payment-method-new" data-method="MANDIRI"><img src="../img/mandiri-va 1.png" alt="MANDIRI"></div>
+                <div class="payment-method-new" data-method="PERMATA"><img src="../img/permata-va 1.png" alt="PERMATA"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Convenience Store -->
+          <div class="payment-section">
+            <div class="payment-header" onclick="togglePaymentSection('convenience')">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 bg-gradient-to-br from-orange-400 to-red-500 flex items-center justify-center rounded-lg text-white">
+                  <i class="fas fa-store text-sm"></i>
+                </div>
+                <h3 class="font-semibold text-sm text-gray-900">MINIMARKET</h3>
+              </div>
+              <i class="fas fa-chevron-down ml-auto transition-transform text-gray-600" id="convenience-arrow"></i>
+            </div>
+            <div class="payment-content" id="convenience-content">
+              <div class="payment-grid-container">
+                <div class="payment-method-new" data-method="ALFAMART">
+                  <img src="../img/alfamart.png" alt="ALFAMART">
+                </div>
+                <div class="payment-method-new" data-method="ALFAMIDI">
+                  <img src="../img/alfamidifinal-ezgif.com-optijpeg.jpg" alt="ALFAMIDI">
+                </div>
+                <div class="payment-method-new" data-method="INDOMARET">
+                  <img src="../img/indomart.png" alt="INDOMARET">
+                </div>
+                <div class="payment-method-new" data-method="LAWSON">
+                  <img src="../img/lawsonfinal-ezgif.com-optijpeg.jpg" alt="LAWSON">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Detail Kontak -->
+        <div class="card p-4 sm:p-6">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="number-badge">3</div>
+            <h2 class="text-lg sm:text-xl font-semibold text-gray-900">DETAIL KONTAK</h2>
+          </div>
+          <p class="text-gray-600 mb-4 text-sm">NOMOR WHATSAPP UNTUK MENERIMA AKUN</p>
+
+          <div class="grid grid-cols-1 gap-4">
+            <div>
+              <label class="block text-gray-700 mb-2 text-sm font-medium">NOMOR WHATSAPP</label>
+              <div class="flex">
+                <span class="input-field px-4 py-4 border-r-0 flex items-center text-sm rounded-l-md bg-gray-100 border-gray-300 text-gray-600">+62</span>
+                <input id="inputWA" type="tel" placeholder="81234567890" class="input-field w-full p-4 border-l-0 focus:outline-none rounded-r-md" maxlength="13">
+              </div>
+              <div id="waError" class="error-message text-sm">
+                <i class="fas fa-exclamation-circle mr-1"></i>NOMOR WHATSAPP TIDAK VALID
+              </div>
+            </div>
+          </div>
+          
+          <div class="mt-4 flex items-center gap-2 text-xs sm:text-sm text-[#02b498]">
+            <i class="fas fa-info-circle"></i>
+            <span>AKUN AKAN DIKIRIM MELALUI WHATSAPP DALAM 1-5 MENIT.</span>
+          </div>
+        </div>
+
+        <!-- 4. Tombol Aksi -->
+        <div class="flex flex-col sm:flex-row justify-between gap-4 mt-4">
+          <a href="/" class="btn-home px-6 py-3 flex items-center justify-center gap-3 text-sm">
+            <i class="fas fa-arrow-left"></i>
+            <span>KEMBALI</span>
+          </a>
+          
+          <button onclick="window.open('/invoice.html', '_blank')" class="btn-invoice px-6 py-3 flex items-center justify-center gap-3 text-sm">
+            <i class="fas fa-file-invoice"></i>
+            <span>CEK INVOICE SAYA</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sidebar Kanan -->
+      <div class="space-y-6">
+        <!-- Ringkasan Pesanan -->
+        <div class="card p-4 sm:p-6">
+          <h3 class="text-lg sm:text-xl font-bold mb-4 text-center text-gray-900">RINGKASAN PESANAN</h3>
+          
+          <div id="noItem" class="text-center py-8">
+            <div class="w-16 h-16 mx-auto mb-4 bg-gray-100 flex items-center justify-center rounded-full">
+              <i class="fas fa-palette text-gray-400 text-2xl"></i>
+            </div>
+            <div class="text-gray-500 text-sm">SILAHKAN PILIH PAKET</div>
+          </div>
+          
+          <div id="orderSummary" class="hidden space-y-4">
+            <div class="flex justify-between items-center border-b border-gray-200 pb-2">
+              <span class="text-gray-600 text-sm">PAKET:</span>
+              <span id="sumItem" class="font-semibold text-sm text-right text-gray-900">-</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-gray-200 pb-2">
+              <span class="text-gray-600 text-sm">TYPE:</span>
+              <span id="sumType" class="font-semibold text-sm text-right text-gray-900">-</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-gray-200 pb-2">
+              <span class="text-gray-600 text-sm">HARGA:</span>
+              <span id="sumPrice" class="font-semibold text-lg text-[#02b498]">-</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-gray-200 pb-2">
+              <span class="text-gray-600 text-sm">METODE:</span>
+              <span id="sumPay" class="font-semibold text-sm text-right text-gray-900">-</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-gray-200 pb-2">
+              <span class="text-gray-600 text-sm">WHATSAPP:</span>
+              <span id="sumWA" class="font-semibold text-sm text-right text-gray-900">-</span>
+            </div>
+            
+            <div class="pt-4 mt-2">
+              <div class="flex justify-between items-center text-xl">
+                <span class="font-bold text-gray-900">TOTAL:</span>
+                <span id="sumTotal" class="font-bold text-2xl price-highlight">Rp 0</span>
+              </div>
+            </div>
+          </div>
+          
+          <button id="openConfirm" class="btn-primary w-full py-4 text-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed mt-6 text-sm">
+            <i class="fas fa-paint-brush mr-2"></i>PESAN SEKARANG
+          </button>
+          
+          <div class="mt-4 text-center text-xs text-gray-500">
+            <div>PROSES OTOMATIS 1-5 MENIT</div>
+          </div>
+        </div>
+
+        <!-- Fitur Canva Premium -->
+        <div class="card p-4 sm:p-6">
+          <h3 class="text-lg font-bold mb-4 text-gray-900">FITUR PREMIUM</h3>
+          <div class="space-y-3">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-gradient-to-br from-[#02b498] to-[#00ccb1] flex items-center justify-center rounded-lg">
+                <i class="fas fa-unlock text-white text-sm"></i>
+              </div>
+              <div>
+                <p class="font-semibold text-sm text-gray-900">PRO TEMPLATES</p>
+                <p class="text-xs text-gray-600">600,000+ template premium</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-gradient-to-br from-[#6c63ff] to-[#5a52e0] flex items-center justify-center rounded-lg">
+                <i class="fas fa-image text-white text-sm"></i>
+              </div>
+              <div>
+                <p class="font-semibold text-sm text-gray-900">STOCK ASSETS</p>
+                <p class="text-xs text-gray-600">100 juta foto & video</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-gradient-to-br from-[#ff6b6b] to-[#ff5252] flex items-center justify-center rounded-lg">
+                <i class="fas fa-magic text-white text-sm"></i>
+              </div>
+              <div>
+                <p class="font-semibold text-sm text-gray-900">BRAND KIT</p>
+                <p class="text-xs text-gray-600">Upload font & warna brand</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-gradient-to-br from-[#ffd166] to-[#ffc043] flex items-center justify-center rounded-lg">
+                <i class="fas fa-users text-white text-sm"></i>
+              </div>
+              <div>
+                <p class="font-semibold text-sm text-gray-900">TEAM COLLAB</p>
+                <p class="text-xs text-gray-600">Hingga 5 member team</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bantuan -->
+        <div class="card p-4 sm:p-6">
+          <h3 class="text-lg font-bold mb-4 text-gray-900">BUTUH BANTUAN?</h3>
+          <p class="text-gray-600 mb-4 text-sm">ADMIN KAMI SIAP MEMBANTU 24/7</p>
+          
+          <div class="space-y-3">
+            <a href="https://wa.me/6281936627176" target="_blank" class="flex items-center gap-3 p-3 bg-gray-50 hover:bg-gray-100 transition rounded-lg border border-gray-200">
+              <div class="w-10 h-10 bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center rounded-lg">
+                <i class="fab fa-whatsapp text-white text-xl"></i>
+              </div>
+              <div>
+                <p class="font-semibold text-sm text-gray-900">WHATSAPP ADMIN</p>
+                <p class="text-sm text-gray-600">081936627176</p>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Testimoni -->
+        <div class="card p-4 sm:p-6">
+          <h3 class="text-lg font-bold mb-4 text-gray-900">TESTIMONI</h3>
+          <div class="space-y-4">
+            <div class="bg-gray-50 p-4 rounded-lg border-l-4 border-[#02b498]">
+              <div class="flex items-center gap-2 mb-2">
+                <div class="rating-stars text-xs">
+                  <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                </div>
+                <span class="text-xs text-gray-500">2 JAM LALU</span>
+              </div>
+              <p class="text-sm text-gray-700">"Template pro nya lengkap banget, design jadi cepat!"</p>
+              <p class="text-xs text-gray-600 mt-2">- RINA, DESIGNER</p>
+            </div>
+            
+            <div class="bg-gray-50 p-4 rounded-lg border-l-4 border-[#02b498]">
+              <div class="flex items-center gap-2 mb-2">
+                <div class="rating-stars text-xs">
+                  <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                </div>
+                <span class="text-xs text-gray-500">5 JAM LALU</span>
+              </div>
+              <p class="text-sm text-gray-700">"Lifetime edu worth banget, untuk siswa mahasiswa."</p>
+              <p class="text-xs text-gray-600 mt-2">- ALI, MAHASISWA</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi -->
+  <div id="modal" class="modal fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="modal-content w-full max-w-lg p-6">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-2xl font-bold text-gray-900">KONFIRMASI PESANAN</h3>
+        <button id="closeModal" class="text-gray-500 hover:text-gray-700 text-xl">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4 mb-6">
+        <div class="flex justify-between border-b border-gray-200 pb-2">
+          <span class="text-gray-600 text-sm">PAKET:</span>
+          <span id="mItem" class="font-semibold text-gray-900 text-right">-</span>
+        </div>
+        <div class="flex justify-between border-b border-gray-200 pb-2">
+          <span class="text-gray-600 text-sm">TYPE:</span>
+          <span id="mType" class="font-semibold text-gray-900 text-right">-</span>
+        </div>
+        <div class="flex justify-between border-b border-gray-200 pb-2">
+          <span class="text-gray-600 text-sm">HARGA:</span>
+          <span id="mPrice" class="font-semibold text-[#02b498] text-right">-</span>
+        </div>
+        <div class="flex justify-between border-b border-gray-200 pb-2">
+          <span class="text-gray-600 text-sm">METODE:</span>
+          <span id="mPay" class="font-semibold text-gray-900 text-right">-</span>
+        </div>
+        <div class="flex justify-between border-b border-gray-200 pb-2">
+          <span class="text-gray-600 text-sm">WHATSAPP:</span>
+          <span id="mWA" class="font-semibold text-gray-900 text-right">-</span>
+        </div>
+        
+        <div class="pt-4 mt-2">
+          <div class="flex justify-between text-2xl items-center">
+            <span class="font-bold text-gray-900">TOTAL:</span>
+            <span id="mTotal" class="font-bold price-highlight">Rp 0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-3 justify-end">
+        <button id="cancelBtn" class="px-6 py-3 bg-gray-200 hover:bg-gray-300 transition rounded-lg text-sm text-gray-900">BATAL</button>
+        <button id="sendBtn" class="btn-success px-6 py-3 flex items-center gap-2 rounded-lg text-sm">
+          <i class="fab fa-whatsapp"></i> KONFIRMASI
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === DATA PRODUK CANVA ===
+    const productsMember = [
+      { name: "1 Month", price: "Rp 5.000", priceNum: 5000, desc: "Member + Designer 1 Bulan", type: "Member" },
+      { name: "3 Months", price: "Rp 6.000", priceNum: 6000, desc: "Member + Designer 3 Bulan", type: "Member" },
+      { name: "6 Months", price: "Rp 9.000", priceNum: 9000, desc: "Member + Designer 6 Bulan", type: "Member" },
+      { name: "1 Year", price: "Rp 16.000", priceNum: 16000, desc: "Member + Designer 1 Tahun", type: "Member" },
+      { name: "Lifetime Edu", price: "Rp 18.000", priceNum: 18000, desc: "Lifetime Educational", type: "Member" }
+    ];
+
+    const productsAdmin = [
+      { name: "1 Month", price: "Rp 12.000", priceNum: 12000, desc: "Full Admin Access 1 Bulan", type: "Admin" }
+    ];
+
+    const productsOwner = [
+      { name: "1 Month", price: "Rp 14.000", priceNum: 14000, desc: "Owner Privilege 1 Bulan", type: "Owner" }
+    ];
+
+    const ADMIN_WHATSAPP = "6281936627176";
+    let selectedItem = null;
+    let selectedPayment = null;
+
+    // ===== FUNGSI UTAMA =====
+
+    function validateInput(input, errorElement) {
+      const value = input.value.trim();
+      if (value === "" || value.length < 8) {
+        input.classList.add('error');
+        errorElement.style.display = 'block';
+        return false;
+      } else {
+        input.classList.remove('error');
+        errorElement.style.display = 'none';
+        return true;
+      }
+    }
+
+    function togglePaymentSection(section) {
+      const content = document.getElementById(`${section}-content`);
+      const arrow = document.getElementById(`${section}-arrow`);
+      const header = event.currentTarget;
+      
+      // Tutup semua dulu
+      document.querySelectorAll('.payment-content').forEach(c => {
+        if(c.id !== `${section}-content`) c.classList.remove('open');
+      });
+      document.querySelectorAll('.payment-header').forEach(h => {
+        if(h !== header) h.classList.remove('active');
+      });
+      document.querySelectorAll('.fa-chevron-down').forEach(a => a.style.transform = 'rotate(0deg)');
+
+      if (content.classList.contains('open')) {
+        content.classList.remove('open');
+        arrow.style.transform = 'rotate(0deg)';
+        header.classList.remove('active');
+      } else {
+        content.classList.add('open');
+        arrow.style.transform = 'rotate(180deg)';
+        header.classList.add('active');
+      }
+    }
+
+    function createItemCard(product, category) {
+      const itemCard = document.createElement('div');
+      itemCard.className = 'item-card p-4 flex flex-col justify-between';
+      itemCard.dataset.name = product.name;
+      itemCard.dataset.price = product.price;
+      itemCard.dataset.priceNum = product.priceNum;
+      itemCard.dataset.type = product.type;
+      itemCard.dataset.desc = product.desc;
+      
+      itemCard.innerHTML = `
+        <div>
+          <div class="flex justify-between items-start mb-2">
+            <div class="font-bold text-lg text-gray-900 leading-tight">${product.name}</div>
+            <span class="${category === 'member' ? 'badge-member' : category === 'admin' ? 'badge-admin' : 'badge-owner'}">
+              ${product.type}
+            </span>
+          </div>
+          <div class="text-gray-600 text-xs mb-3">${product.desc}</div>
+        </div>
+        <div class="mt-2">
+          <div class="text-xl font-bold text-[#02b498]">${product.price}</div>
+        </div>
+      `;
+      
+      itemCard.addEventListener('click', () => {
+        document.querySelectorAll('.item-card').forEach(card => card.classList.remove('selected'));
+        itemCard.classList.add('selected');
+        selectedItem = itemCard;
+        updateSummary();
+      });
+      
+      return itemCard;
+    }
+
+    function initializeProducts() {
+      const memberPlan = document.getElementById('memberPlan');
+      const adminPlan = document.getElementById('adminPlan');
+      const ownerPlan = document.getElementById('ownerPlan');
+      
+      productsMember.forEach(p => memberPlan.appendChild(createItemCard(p, 'member')));
+      productsAdmin.forEach(p => adminPlan.appendChild(createItemCard(p, 'admin')));
+      productsOwner.forEach(p => ownerPlan.appendChild(createItemCard(p, 'owner')));
+    }
+
+    function initializePaymentOptions() {
+      document.querySelectorAll('.payment-method-new').forEach(method => {
+        method.addEventListener('click', () => {
+          document.querySelectorAll('.payment-method-new').forEach(m => m.classList.remove('selected'));
+          method.classList.add('selected');
+          selectedPayment = method.dataset.method;
+          updateSummary();
+        });
+      });
+    }
+
+    function showNotification(message, type = 'success') {
+      const notification = document.createElement('div');
+      notification.className = `notification ${type}`;
+      notification.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+        <span>${message}</span>
+        <button onclick="this.parentElement.remove()" class="ml-4 text-gray-500 hover:text-gray-700">
+          <i class="fas fa-times"></i>
+        </button>
+      `;
+      document.body.appendChild(notification);
+      setTimeout(() => {
+        if (notification.parentElement) notification.remove();
+      }, 5000);
+    }
+
+    function generateInvoiceId() {
+      const timestamp = Date.now();
+      const randomCode = Math.floor(1000 + Math.random() * 9000);
+      return `INV-CANVA-${timestamp}-${randomCode}`;
+    }
+
+    function saveInvoiceToStorage(invoiceData) {
+      try {
+        let existingInvoices = JSON.parse(localStorage.getItem('xyro_invoices')) || [];
+        existingInvoices.unshift(invoiceData);
+        if (existingInvoices.length > 50) existingInvoices = existingInvoices.slice(0, 50);
+        localStorage.setItem('xyro_invoices', JSON.stringify(existingInvoices));
+        localStorage.setItem('current_invoice_id', invoiceData.id);
+        return true;
+      } catch (error) {
+        console.error('Error saving invoice:', error);
+        return false;
+      }
+    }
+
+    function resetForm() {
+      document.getElementById('inputWA').value = '';
+      document.querySelectorAll('.item-card').forEach(card => card.classList.remove('selected'));
+      document.querySelectorAll('.payment-method-new').forEach(method => method.classList.remove('selected'));
+      document.getElementById('waError').style.display = 'none';
+      document.getElementById('inputWA').classList.remove('error');
+      
+      selectedItem = null;
+      selectedPayment = null;
+      
+      document.getElementById('noItem').classList.remove('hidden');
+      document.getElementById('orderSummary').classList.add('hidden');
+      document.getElementById('openConfirm').disabled = true;
+      
+      showNotification('Pesanan berhasil dikirim! Form telah direset.', 'success');
+    }
+
+    function updateSummary() {
+      const noItem = document.getElementById('noItem');
+      const orderSummary = document.getElementById('orderSummary');
+      const openConfirm = document.getElementById('openConfirm');
+
+      if (!selectedItem) {
+        noItem.classList.remove('hidden');
+        orderSummary.classList.add('hidden');
+      } else {
+        noItem.classList.add('hidden');
+        orderSummary.classList.remove('hidden');
+        document.getElementById('sumItem').textContent = selectedItem.dataset.name;
+        document.getElementById('sumType').textContent = selectedItem.dataset.type;
+        document.getElementById('sumPrice').textContent = selectedItem.dataset.price;
+        document.getElementById('sumTotal').textContent = selectedItem.dataset.price;
+      }
+
+      document.getElementById('sumPay').textContent = selectedPayment || "-";
+      document.getElementById('sumWA').textContent = document.getElementById('inputWA').value ? "+62" + document.getElementById('inputWA').value : "-";
+
+      const waValid = document.getElementById('inputWA').value.trim().length >= 8 && !document.getElementById('inputWA').classList.contains('error');
+      const valid = selectedItem && selectedPayment && waValid;
+
+      openConfirm.disabled = !valid;
+    }
+
+    // ===== EVENT LISTENERS =====
+    
+    document.getElementById('inputWA').addEventListener('input', function() { 
+      const value = this.value.replace(/[^0-9]/g, '');
+      this.value = value;
+      validateInput(this, document.getElementById('waError')); 
+      updateSummary(); 
+    });
+
+    document.getElementById('openConfirm').addEventListener('click', () => {
+      if (document.getElementById('openConfirm').disabled) {
+        showNotification("Lengkapi semua data terlebih dahulu", 'error');
+        return;
+      }
+      
+      document.getElementById('mItem').textContent = selectedItem.dataset.name;
+      document.getElementById('mType').textContent = selectedItem.dataset.type;
+      document.getElementById('mPrice').textContent = selectedItem.dataset.price;
+      document.getElementById('mPay').textContent = selectedPayment;
+      document.getElementById('mWA').textContent = "+62" + document.getElementById('inputWA').value;
+      document.getElementById('mTotal').textContent = selectedItem.dataset.price;
+      
+      document.getElementById('modal').classList.remove('hidden');
+      document.getElementById('modal').classList.add('flex');
+    });
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('flex');
+      document.getElementById('modal').classList.add('hidden');
+    }
+    
+    document.getElementById('closeModal').addEventListener('click', closeModal);
+    document.getElementById('cancelBtn').addEventListener('click', closeModal);
+
+    document.getElementById('sendBtn').addEventListener('click', () => {
+      const invoiceId = generateInvoiceId();
+      const priceText = selectedItem.dataset.price;
+      const priceNum = parseInt(selectedItem.dataset.priceNum);
+      
+      const invoiceData = {
+        id: invoiceId,
+        date: new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        product: selectedItem.dataset.name + " - " + selectedItem.dataset.type,
+        game: 'Canva Premium',
+        playerId: "+62" + document.getElementById('inputWA').value,
+        price: priceNum,
+        total: priceNum,
+        paymentMethod: selectedPayment,
+        paymentCode: `${selectedPayment}-${Math.floor(Math.random() * 1000000000)}`,
+        status: 'waiting',
+        statusText: 'MENUNGGU PROSES ADMIN',
+        description: 'Akun Canva Premium sedang disiapkan oleh admin. Link invite akan dikirim ke WhatsApp Anda.',
+        timeline: [
+          { step: 'Invoice dibuat', time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }), status: 'completed' },
+          { step: 'Menunggu proses admin', time: 'Sedang berlangsung', status: 'active' },
+          { step: 'Invite dikirim', time: '-', status: 'pending' }
+        ],
+        discountApplied: false
+      };
+      
+      const saved = saveInvoiceToStorage(invoiceData);
+      if (!saved) {
+        showNotification("Gagal menyimpan invoice, coba lagi", 'error');
+        return;
+      }
+      
+      const message = [
+        "HALO ADMIN!",
+        "SAYA INGIN MEMBELI AKUN CANVA PREMIUM",
+        "",
+        `🎨 *INVOICE:* ${invoiceData.id}`,
+        `📦 *PAKET:* ${invoiceData.product}`,
+        `💰 *HARGA:* ${priceText}`,
+        `💳 *METODE:* ${selectedPayment}`,
+        `📱 *WHATSAPP:* ${invoiceData.playerId}`,
+        "",
+        "MOHON DIPROSES SEGERA, LINK INVITE AKAN DIKIRIM KE WA SAYA. 🎨"
+      ].join("%0A");
+      
+      closeModal();
+      showNotification("Membuka WhatsApp...", 'info');
+      
+      setTimeout(() => {
+        window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${message}`, '_blank');
+        setTimeout(() => {
+          showNotification(`Invoice ${invoiceId} berhasil dibuat!`, 'success');
+          resetForm();
+          
+          setTimeout(() => {
+            window.open('/invoice.html?id=' + invoiceId, '_blank');
+          }, 2000);
+          
+        }, 1000);
+      }, 500);
+    });
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      initializeProducts();
+      initializePaymentOptions();
+      updateSummary();
+    });
+  </script>
+</body>
+</html>
